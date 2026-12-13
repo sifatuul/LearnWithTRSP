@@ -1,7 +1,7 @@
 /* ===== Shared review logic (used by the Apps Script backend AND the site, so changes show instantly) ===== */
 var Core = (function () {
   var STATUSES = ['pending', 'changes', 'approved', 'posted'];
-  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
+  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'preview', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
   var COMMENT_COLS = ['id', 'videoId', 'version', 'author', 'role', 'type', 'text', 'tStart', 'tEnd', 'resolved', 'resolvedBy', 'createdAt'];
   var ACTIVITY_COLS = ['id', 'time', 'actor', 'role', 'action', 'videoId', 'title', 'detail'];
   var USER_COLS = ['name', 'role', 'pin', 'telegram', 'notify'];
@@ -75,7 +75,7 @@ var Core = (function () {
         v = blankVideo();
         v.id = okId(db, 'videos', q.vid, 'v'); v.date = str(q.date) || now().slice(0, 10);
         v.title = str(q.title) || (info ? stripExt(info.name) : guessTitle(src.url)) || 'Untitled reel';
-        v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url;
+        v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         if (info) { v.fileName = info.name; v.fileSize = String(info.size); v.fileUpdated = info.updated; }
         v.version = '1'; v.status = 'pending'; v.caption = str(q.caption); v.notes = str(q.notes);
         v.createdBy = me.name; v.createdAt = now(); v.updatedAt = now();
@@ -87,7 +87,7 @@ var Core = (function () {
       case 'updateVideo':
         need(me, ['creator', 'supervisor']);
         v = findV(db, q.id);
-        ['title', 'series', 'caption', 'notes', 'date'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
+        ['title', 'series', 'caption', 'notes', 'date', 'preview'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
         if (!v.title) v.title = 'Untitled reel';
         v.updatedAt = now();
         log(db, me, 'edited', v, 'details updated');
@@ -99,7 +99,7 @@ var Core = (function () {
         src = parseSource(q.url);
         if (!src) throw new Error('Paste the link of the corrected video.');
         info = src.fileId && env.driveInfo ? env.driveInfo(src.fileId) : null;
-        v.source = src.source; v.fileId = src.fileId; v.url = src.url;
+        v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         v.fileName = info ? info.name : ''; v.fileSize = info ? String(info.size) : ''; v.fileUpdated = info ? info.updated : '';
         v.version = String(Number(v.version || 1) + 1); v.status = 'pending'; clearReview(v); v.updatedAt = now();
         if (str(q.note)) addComment(db, me, v, 'note', 'What changed in v' + v.version + ': ' + str(q.note), '', '', q);
@@ -223,7 +223,7 @@ var Core = (function () {
 
 var SHEETS = {
   videos: { name: 'Videos', cols: [
-    ['date', 'Date'], ['title', 'Title'], ['url', 'Video link'], ['series', 'Series'], ['caption', 'Caption'],
+    ['date', 'Date'], ['title', 'Title'], ['url', 'Video link'], ['preview', 'Preview link'], ['series', 'Series'], ['caption', 'Caption'],
     ['status', 'Status'], ['version', 'Version'], ['feedback', 'Open corrections'], ['approvedBy', 'Approved by'],
     ['postedBy', 'Posted by'], ['platforms', 'Posted on'], ['postLink', 'Post link'], ['notes', 'Note for supervisor'],
     ['updatedAt', 'Last update'], ['createdBy', 'Added by'],
@@ -251,7 +251,11 @@ function setup() {
     sh.getRange(1, 1, 1, sh.getLastColumn()).setFontWeight('bold').setBackground('#fde2e2');
     sh.setFrozenRows(1);
     Object.keys(idx).forEach(function (k) { if (!(key === 'videos' && k === 'date')) sh.getRange(1, idx[k], sh.getMaxRows(), 1).setNumberFormat('@'); });
-    if (idx[FIRST_SYSTEM_COL] && key !== 'users') sh.hideColumns(idx[FIRST_SYSTEM_COL], sh.getLastColumn() - idx[FIRST_SYSTEM_COL] + 1);
+    if (key !== 'users') {   // hide only the system columns (from "id" on in the list), wherever they sit
+      var keys = def.cols.map(function (c) { return c[0]; }), from = keys.indexOf(FIRST_SYSTEM_COL);
+      keys.slice(from).forEach(function (k) { sh.hideColumns(idx[k]); });
+      keys.slice(0, from).forEach(function (k) { sh.showColumns(idx[k]); });
+    }
   });
   var v = ss.getSheetByName('Videos'), vi = headerIndex_(v, SHEETS.videos);
   v.setColumnWidth(vi.date, 100); v.setColumnWidth(vi.title, 280); v.setColumnWidth(vi.url, 250); v.setColumnWidth(vi.caption, 220); v.setColumnWidth(vi.feedback, 280);

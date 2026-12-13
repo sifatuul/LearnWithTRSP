@@ -9,7 +9,7 @@
 
 **আগের ভার্সন চালু করে থাকলে:** Apps Script-এর পুরো কোড নতুন `Code.gs` দিয়ে বদলান, `setup` আবার Run করুন, তারপর Manage deployments → New version → Deploy। আগের ডেটা থেকে যাবে, কলামগুলো নিজে থেকে নতুন নামে যোগ হবে।
 
-**Videos শিটের কলাম:** Date · Title · Video link · Series · Caption · Status · Version · Open corrections · Approved by · Posted by · Posted on · Post link · Note for supervisor · Last update · Added by। এরপরের কলামগুলো সিস্টেমের, লুকানো থাকে; হাত দেবেন না। আপনি শুধু প্রথম তিনটা (চাইলে Series/Caption) লিখবেন, বাকিগুলো সাইট নিজে ভরে দেবে।
+**Videos শিটের কলাম:** Date · Title · Video link · Preview link · Series · Caption · Status · Version · Open corrections · Approved by · Posted by · Posted on · Post link · Note for supervisor · Last update · Added by। এরপরের কলামগুলো সিস্টেমের, লুকানো থাকে; হাত দেবেন না। আপনি শুধু প্রথম তিনটা (চাইলে Series/Caption) লিখবেন, বাকিগুলো সাইট নিজে ভরে দেবে।
 
 ---
 
@@ -73,6 +73,18 @@
 
 > **নিরাপত্তা:** PIN ছাড়া সাইটের কোনো ডেটা পাওয়া যায় না, সব চেক Google-এর সার্ভারে হয়। Google Sheet নিজে শুধু আপনার কাছে থাকে, অন্য কারো সাথে শেয়ার করার দরকার নেই। তবে public Telegram চ্যানেলের ভিডিও যে কেউ চ্যানেলে গিয়ে দেখতে পারবে। এটা না চাইলে private চ্যানেল ব্যবহার করুন (তখন ভিডিও Telegram অ্যাপে দেখতে হবে)।
 
+
+## সাইটের ভেতরে ভিডিও চালানো (Preview link)
+
+Telegram শুধু **public চ্যানেলের ছোট ভিডিও** অন্য ওয়েবসাইটে চালাতে দেয়। Private চ্যানেলের (`t.me/c/…`) ভিডিও বা বড় ফাইল সাইটে চলবে না। এটা Telegram-এর নিয়ম, সাইট থেকে এড়ানো যায় না।
+
+তাই Videos শিটের **Preview link** কলামে একই ভিডিওর একটা Google Drive বা YouTube লিংক দিন। তাহলে সাইটে সেটাই চলবে, আর Telegram লিংকটা থাকবে ডাউনলোডের জন্য। সাইট থেকেও দেওয়া যায়: রিল খুলে **Edit details → Preview link**।
+
+- **Google Drive:** ভিডিও Drive-এ আপলোড → রাইট-ক্লিক → Share → General access: **Anyone with the link** → Copy link। আপলোডের পর Drive কয়েক মিনিট ভিডিও প্রসেস করে, তারপর চলবে।
+- **YouTube:** Upload → Visibility: **Unlisted** → লিংক কপি। Unlisted ভিডিও লিংক ছাড়া কেউ খুঁজে পায় না। Shorts লিংকও চলে।
+
+আগের Sheet-এ নতুন `Code.gs` বসালে **Preview link** কলাম নিজে থেকে একদম ডানে যোগ হবে। চাইলে টেনে Video link-এর পাশে আনতে পারেন; কলামের জায়গা বদলালেও সমস্যা নেই, সাইট কলামের নাম দেখে কাজ করে।
+
 ---
 
 ## প্রতিদিনের ব্যবহার
@@ -119,6 +131,6 @@
 | “Cannot reach the server” | `API_URL` ঠিক আছে কিনা দেখুন, আর Deployment-এর access **Anyone** কিনা দেখুন। |
 | “Wrong PIN” | Users শিটে PIN আর Role-এর বানান মিলিয়ে দেখুন (`creator` / `supervisor` / `poster`)। |
 | Telegram-এ মেসেজ আসছে না | `testTelegram` Run করুন। সবাই বটে **Start** চেপেছেন কিনা আর chat ID ঠিক আছে কিনা দেখুন। গ্রুপ হলে বট গ্রুপের সদস্য কিনা দেখুন। |
-| ভিডিও সাইটে চলে না | চ্যানেল public কিনা দেখুন। private হলে “Watch in Telegram” দিয়ে দেখতে হবে। খুব বড় ফাইল হলে ছোট (৭২০p) কপি পোস্ট করুন। |
+| ভিডিও সাইটে চলে না | **Preview link**-এ Drive বা YouTube লিংক দিন। Drive হলে শেয়ার “Anyone with the link” কিনা আর ভিডিও প্রসেস শেষ হয়েছে কিনা দেখুন। |
 | তারিখ ভুল দেখাচ্ছে | Date ঘরে `2026-12-14` লিখুন, অথবা ঘরে ডাবল-ক্লিক করে ক্যালেন্ডার থেকে বেছে নিন। Apps Script-এর Time zone Dhaka কিনা দেখুন। |
 | কোড বদলালাম, কাজ করছে না | Manage deployments → New version → Deploy করুন। |

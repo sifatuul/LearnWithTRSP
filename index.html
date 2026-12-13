@@ -292,7 +292,7 @@ pre.code{background:#0d1117;color:#d6deeb;border-radius:14px;padding:14px;font-s
 <script type="text/plain" id="gs-code">/* ===== Shared review logic (used by the Apps Script backend AND the site, so changes show instantly) ===== */
 var Core = (function () {
   var STATUSES = ['pending', 'changes', 'approved', 'posted'];
-  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
+  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'preview', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
   var COMMENT_COLS = ['id', 'videoId', 'version', 'author', 'role', 'type', 'text', 'tStart', 'tEnd', 'resolved', 'resolvedBy', 'createdAt'];
   var ACTIVITY_COLS = ['id', 'time', 'actor', 'role', 'action', 'videoId', 'title', 'detail'];
   var USER_COLS = ['name', 'role', 'pin', 'telegram', 'notify'];
@@ -366,7 +366,7 @@ var Core = (function () {
         v = blankVideo();
         v.id = okId(db, 'videos', q.vid, 'v'); v.date = str(q.date) || now().slice(0, 10);
         v.title = str(q.title) || (info ? stripExt(info.name) : guessTitle(src.url)) || 'Untitled reel';
-        v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url;
+        v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         if (info) { v.fileName = info.name; v.fileSize = String(info.size); v.fileUpdated = info.updated; }
         v.version = '1'; v.status = 'pending'; v.caption = str(q.caption); v.notes = str(q.notes);
         v.createdBy = me.name; v.createdAt = now(); v.updatedAt = now();
@@ -378,7 +378,7 @@ var Core = (function () {
       case 'updateVideo':
         need(me, ['creator', 'supervisor']);
         v = findV(db, q.id);
-        ['title', 'series', 'caption', 'notes', 'date'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
+        ['title', 'series', 'caption', 'notes', 'date', 'preview'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
         if (!v.title) v.title = 'Untitled reel';
         v.updatedAt = now();
         log(db, me, 'edited', v, 'details updated');
@@ -390,7 +390,7 @@ var Core = (function () {
         src = parseSource(q.url);
         if (!src) throw new Error('Paste the link of the corrected video.');
         info = src.fileId && env.driveInfo ? env.driveInfo(src.fileId) : null;
-        v.source = src.source; v.fileId = src.fileId; v.url = src.url;
+        v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         v.fileName = info ? info.name : ''; v.fileSize = info ? String(info.size) : ''; v.fileUpdated = info ? info.updated : '';
         v.version = String(Number(v.version || 1) + 1); v.status = 'pending'; clearReview(v); v.updatedAt = now();
         if (str(q.note)) addComment(db, me, v, 'note', 'What changed in v' + v.version + ': ' + str(q.note), '', '', q);
@@ -514,7 +514,7 @@ var Core = (function () {
 
 var SHEETS = {
   videos: { name: 'Videos', cols: [
-    ['date', 'Date'], ['title', 'Title'], ['url', 'Video link'], ['series', 'Series'], ['caption', 'Caption'],
+    ['date', 'Date'], ['title', 'Title'], ['url', 'Video link'], ['preview', 'Preview link'], ['series', 'Series'], ['caption', 'Caption'],
     ['status', 'Status'], ['version', 'Version'], ['feedback', 'Open corrections'], ['approvedBy', 'Approved by'],
     ['postedBy', 'Posted by'], ['platforms', 'Posted on'], ['postLink', 'Post link'], ['notes', 'Note for supervisor'],
     ['updatedAt', 'Last update'], ['createdBy', 'Added by'],
@@ -542,7 +542,11 @@ function setup() {
     sh.getRange(1, 1, 1, sh.getLastColumn()).setFontWeight('bold').setBackground('#fde2e2');
     sh.setFrozenRows(1);
     Object.keys(idx).forEach(function (k) { if (!(key === 'videos' && k === 'date')) sh.getRange(1, idx[k], sh.getMaxRows(), 1).setNumberFormat('@'); });
-    if (idx[FIRST_SYSTEM_COL] && key !== 'users') sh.hideColumns(idx[FIRST_SYSTEM_COL], sh.getLastColumn() - idx[FIRST_SYSTEM_COL] + 1);
+    if (key !== 'users') {   // hide only the system columns (from "id" on in the list), wherever they sit
+      var keys = def.cols.map(function (c) { return c[0]; }), from = keys.indexOf(FIRST_SYSTEM_COL);
+      keys.slice(from).forEach(function (k) { sh.hideColumns(idx[k]); });
+      keys.slice(0, from).forEach(function (k) { sh.showColumns(idx[k]); });
+    }
   });
   var v = ss.getSheetByName('Videos'), vi = headerIndex_(v, SHEETS.videos);
   v.setColumnWidth(vi.date, 100); v.setColumnWidth(vi.title, 280); v.setColumnWidth(vi.url, 250); v.setColumnWidth(vi.caption, 220); v.setColumnWidth(vi.feedback, 280);
@@ -904,7 +908,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALsAAADACAYAAABcdRJo
 /* ===== Shared review logic (used by the Apps Script backend AND the site, so changes show instantly) ===== */
 var Core = (function () {
   var STATUSES = ['pending', 'changes', 'approved', 'posted'];
-  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
+  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'preview', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
   var COMMENT_COLS = ['id', 'videoId', 'version', 'author', 'role', 'type', 'text', 'tStart', 'tEnd', 'resolved', 'resolvedBy', 'createdAt'];
   var ACTIVITY_COLS = ['id', 'time', 'actor', 'role', 'action', 'videoId', 'title', 'detail'];
   var USER_COLS = ['name', 'role', 'pin', 'telegram', 'notify'];
@@ -978,7 +982,7 @@ var Core = (function () {
         v = blankVideo();
         v.id = okId(db, 'videos', q.vid, 'v'); v.date = str(q.date) || now().slice(0, 10);
         v.title = str(q.title) || (info ? stripExt(info.name) : guessTitle(src.url)) || 'Untitled reel';
-        v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url;
+        v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         if (info) { v.fileName = info.name; v.fileSize = String(info.size); v.fileUpdated = info.updated; }
         v.version = '1'; v.status = 'pending'; v.caption = str(q.caption); v.notes = str(q.notes);
         v.createdBy = me.name; v.createdAt = now(); v.updatedAt = now();
@@ -990,7 +994,7 @@ var Core = (function () {
       case 'updateVideo':
         need(me, ['creator', 'supervisor']);
         v = findV(db, q.id);
-        ['title', 'series', 'caption', 'notes', 'date'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
+        ['title', 'series', 'caption', 'notes', 'date', 'preview'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
         if (!v.title) v.title = 'Untitled reel';
         v.updatedAt = now();
         log(db, me, 'edited', v, 'details updated');
@@ -1002,7 +1006,7 @@ var Core = (function () {
         src = parseSource(q.url);
         if (!src) throw new Error('Paste the link of the corrected video.');
         info = src.fileId && env.driveInfo ? env.driveInfo(src.fileId) : null;
-        v.source = src.source; v.fileId = src.fileId; v.url = src.url;
+        v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         v.fileName = info ? info.name : ''; v.fileSize = info ? String(info.size) : ''; v.fileUpdated = info ? info.updated : '';
         v.version = String(Number(v.version || 1) + 1); v.status = 'pending'; clearReview(v); v.updatedAt = now();
         if (str(q.note)) addComment(db, me, v, 'note', 'What changed in v' + v.version + ': ' + str(q.note), '', '', q);
@@ -1218,7 +1222,22 @@ function tgInfo(v) {
   return m[2] ? { priv: true, url: v.url, app: `tg://privatepost?channel=${m[2]}&post=${m[3]}` }
               : { priv: false, url: v.url, embed: `https://t.me/${m[1]}/${m[3]}?embed=1&mode=tme&userpic=false`, app: `tg://resolve?domain=${m[1]}&post=${m[3]}` };
 }
-function thumbURL(v) { return v.fileId ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(v.fileId)}&sz=w480` : ''; }
+function linkKind(u) {
+  u = String(u || '').trim(); if (!u) return null;
+  let m = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if (m) return { kind: 'youtube', id: m[1], url: u };
+  m = u.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || u.match(/[?&]id=([a-zA-Z0-9_-]{20,})/);
+  if (m && /google\./.test(u)) return { kind: 'drive', id: m[1], url: u };
+  if (/t\.me\//.test(u)) return { kind: 'telegram', url: u };
+  return { kind: 'video', url: u };
+}
+const playLink = v => linkKind(v.preview) || linkKind(v.url);   // the Preview link plays first, if there is one
+function thumbURL(v) {
+  const p = playLink(v) || {};
+  if (p.kind === 'youtube') return `https://i.ytimg.com/vi/${p.id}/hqdefault.jpg`;
+  if (p.kind === 'drive') return `https://drive.google.com/thumbnail?id=${encodeURIComponent(p.id)}&sz=w480`;
+  return '';
+}
 function downloadURL(v) { return tgInfo(v) ? v.url : v.fileId ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(v.fileId)}` : v.url; }
 function openCorrections(id) { return S.comments.filter(c => c.videoId === id && c.type === 'correction' && !c.resolved).length; }
 function commentCount(id) { return S.comments.filter(c => c.videoId === id).length; }
@@ -1431,7 +1450,7 @@ function cardHTML(v) {
   const th = thumbURL(v);
   return `<article class="card" onclick="openReview('${v.id}')" tabindex="0" onkeydown="if(event.key==='Enter')openReview('${v.id}')">
     <div class="ph" style="background:linear-gradient(160deg,hsl(${h},70%,45%),hsl(${(h + 50) % 360},70%,25%))">${esc((v.title || '?').trim().charAt(0))}</div>
-    ${th ? `<img class="thumb" loading="lazy" src="${th}" alt="" onerror="this.remove()">` : `<video class="thumb" muted playsinline preload="none" data-src="${esc(v.url)}"></video>`}
+    ${th ? `<img class="thumb" loading="lazy" src="${th}" alt="" onerror="this.remove()">` : (playLink(v) || {}).kind === 'video' ? `<video class="thumb" muted playsinline preload="none" data-src="${esc(playLink(v).url)}"></video>` : ''}
     <div class="tl">${pill(v.status)}<span class="pill ver">#${v._n || ''} · v${esc(v.version || 1)}</span></div>
     ${tgInfo(v) ? `<span class="tgmark" title="Telegram">${ic('send')}</span>` : ''}
     <div class="play">${ic('play')}</div>
@@ -1506,8 +1525,11 @@ function openAdd() {
       <input class="inp" name="url" required placeholder="https://t.me/your_channel/123">
       <div class="hint">Telegram: open the video post in the channel → right-click (or long-press) → <b>Copy Post Link</b>. Drive links and video file URLs also work. Quicker way: just type the row in the Google Sheet.</div>
       <div id="addPrev"></div>
+      <label class="lbl">Preview link (to play inside the site)</label>
+      <input class="inp" name="preview" placeholder="Google Drive or YouTube link (optional)">
+      <div class="hint">Telegram only lets small videos from public channels play on other sites. Add a Drive or unlisted YouTube copy here so the supervisor can watch it right in the site.</div>
       <label class="lbl">Title</label>
-      <input class="inp bn" name="title" placeholder="Leave empty to use the file name">
+      <input class="inp bn" name="title" placeholder="Reel title">
       <div class="trow" style="margin-top:0">
         <div><label class="lbl">Date</label><input class="inp" type="date" name="date" value="${todayStr()}"></div>
         <div><label class="lbl">Series</label><input class="inp bn" name="series" list="seriesList" placeholder="e.g. Divention"></div>
@@ -1520,9 +1542,9 @@ function openAdd() {
       <div class="foot"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" type="submit">${ic('send')}Submit for review</button></div>
     </form>`);
   const f = $('#addForm', o);
-  f.url.oninput = () => {
-    const s = Core.parseSource(f.url.value);
-    $('#addPrev', o).innerHTML = s && s.fileId ? `<img class="thumbimg" src="https://drive.google.com/thumbnail?id=${s.fileId}&sz=w400" onerror="this.outerHTML='<div class=hint>Preview not available yet — make sure the file is shared as “Anyone with the link”.</div>'">` : '';
+  f.url.oninput = f.preview.oninput = () => {
+    const th = thumbURL({ url: f.url.value, preview: f.preview.value });
+    $('#addPrev', o).innerHTML = th ? `<img class="thumbimg" src="${th}" onerror="this.outerHTML='<div class=hint>Preview not available yet. Make sure the file is shared as “Anyone with the link”.</div>'">` : '';
   };
   f.onsubmit = async e => {
     e.preventDefault();
@@ -1559,28 +1581,28 @@ function navReview(dir) {
 }
 function mountPlayer(v) {
   const box = $('#pinner'); if (!box) return;
-  const btn = $('#pmodeBtn'), tg = tgInfo(v);
+  const btn = $('#pmodeBtn'), tg = tgInfo(v), p = playLink(v) || { kind: 'none' };
   S.player = null;
-  btn.style.display = (tg || v.fileId) ? '' : 'none';
-  btn.innerHTML = `${ic('ext')}${tg ? 'Open in Telegram' : 'Open in Drive'}`;
+  btn.style.display = tg ? '' : 'none';
+  btn.innerHTML = `${ic('ext')}Open in Telegram`;
   btn.onclick = () => window.open(v.url, '_blank', 'noopener');
-  if (tg) {
+  const frame = src => `<iframe src="${esc(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  if (p.kind === 'youtube') { $('#ptime').textContent = 'YouTube'; box.innerHTML = frame(`https://www.youtube.com/embed/${p.id}?rel=0&playsinline=1&modestbranding=1`); return; }
+  if (p.kind === 'drive') { $('#ptime').textContent = 'Google Drive'; box.innerHTML = frame(`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`); return; }
+  if (p.kind === 'telegram') {
     $('#ptime').textContent = 'Telegram';
-    box.innerHTML = tg.priv
-      ? `<div class="player-msg"><div>${ic('send', 'style="width:40px;height:40px;color:#38bdf8"')}<p style="margin:12px 0 4px;font-weight:700;color:#fff">Private Telegram channel</p><p>This video can only be watched inside Telegram by channel members.</p><a class="btn blue" style="margin-top:14px" href="${esc(tg.url)}" target="_blank" rel="noopener">${ic('play')}Watch in Telegram</a></div></div>`
-      : `<iframe class="tgframe" src="${esc(tg.embed)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+    const addHint = S.user.role === 'supervisor' || S.user.role === 'poster' ? 'Ask the creator to add a Preview link (Drive / YouTube) so it plays here.' : 'Add a Preview link (Drive / YouTube) in “Edit details” so it plays right here.';
+    box.innerHTML = tg && !tg.priv
+      ? `<iframe class="tgframe" src="${esc(tg.embed)}" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+      : `<div class="player-msg"><div>${ic('send', 'style="width:40px;height:40px;color:#38bdf8"')}<p style="margin:12px 0 4px;font-weight:700;color:#fff">Private Telegram channel</p><p>Telegram does not let other websites play this video.</p><p style="margin-top:6px;opacity:.8">${addHint}</p><a class="btn blue" style="margin-top:14px" href="${esc(v.url)}" target="_blank" rel="noopener">${ic('play')}Watch in Telegram</a></div></div>`;
     return;
   }
-  if (v.fileId) {
-    $('#ptime').textContent = 'Google Drive';
-    box.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(v.fileId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-    return;
-  }
-  box.innerHTML = `<video controls playsinline preload="metadata" src="${esc(v.url)}"></video>`;
+  if (p.kind === 'none') { box.innerHTML = `<div class="player-msg">No video link yet.</div>`; return; }
+  box.innerHTML = `<video controls playsinline preload="metadata" src="${esc(p.url)}"></video>`;
   const el = $('video', box); S.player = el;
   const upd = () => { if (S.player === el) $('#ptime').textContent = Core.fmt(el.currentTime) + (isFinite(el.duration) ? ' / ' + Core.fmt(el.duration) : ''); };
   el.addEventListener('loadedmetadata', upd); el.addEventListener('timeupdate', upd);
-  el.addEventListener('error', () => { box.insertAdjacentHTML('beforeend', `<div class="player-msg">Could not load this video.<br><small style="word-break:break-all;opacity:.7">${esc(v.url)}</small></div>`); });
+  el.addEventListener('error', () => { box.insertAdjacentHTML('beforeend', `<div class="player-msg">Could not load this video.<br><small style="word-break:break-all;opacity:.7">${esc(p.url)}</small></div>`); });
 }
 function seek(t) {
   if (S.player) { S.player.currentTime = Number(t); S.player.play().catch(() => {}); }
@@ -1638,7 +1660,8 @@ function actionBox(v) {
   if (s === 'changes' || s === 'pending') html += `
     <div class="box"><h4>${s === 'changes' ? `Fix &amp; re-upload <span class="mini-tag r">${oc} open</span>` : 'Replace video'}</h4>
       ${s === 'changes' ? `<p style="font-size:13.5px;color:var(--ink2);margin-bottom:10px">Fix the points below, tick them as fixed, then upload the corrected file here.</p>` : ''}
-      <input class="inp" id="repUrl" placeholder="Link of the corrected video (Drive link or path)">
+      <input class="inp" id="repUrl" placeholder="Telegram link of the corrected video">
+      <input class="inp" id="repPreview" style="margin-top:8px" placeholder="Preview link of the corrected video (Drive / YouTube)">
       <input class="inp bn" id="repNote" style="margin-top:8px" placeholder="What did you change? (optional)">
       <button class="btn primary block" style="margin-top:10px" onclick="doReplace(this)">${ic('upload')}Send v${Number(v.version || 1) + 1} for review</button>
       ${tgInfo(v) ? `<div class="hint">Post the corrected video in the Telegram channel, copy its link, paste it here. The sheet row is updated to the new link and version.</div>` : ''}
@@ -1711,6 +1734,7 @@ function renderPanel() {
       <div><label class="lbl">Series</label><input class="inp bn" id="eSeries" list="seriesList2" value="${esc(v.series)}"></div></div>
       <datalist id="seriesList2">${[...new Set(CONFIG.SERIES.concat(S.videos.map(x => x.series).filter(Boolean)))].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
       <label class="lbl">Caption</label><textarea class="inp bn" id="eCaption" rows="5">${esc(v.caption)}</textarea>
+      <label class="lbl">Preview link (Drive / YouTube, plays inside the site)</label><input class="inp" id="ePreview" value="${esc(v.preview || '')}">
       <label class="lbl">Note for the supervisor</label><input class="inp bn" id="eNotes" value="${esc(v.notes)}">
       <div class="row" style="margin-top:12px;justify-content:space-between">
         <button class="btn sm danger" onclick="doDelete(this)">${ic('trash')}Remove from list</button>
@@ -1737,7 +1761,7 @@ async function doReplace(b) {
   const url = $('#repUrl').value.trim(); if (!url) { toast('Paste the link of the corrected video', true); return; }
   const v = cur(), oc = openCorrections(v.id);
   if (oc && !(await confirmBox('Some corrections are not ticked', `${oc} correction${oc > 1 ? 's are' : ' is'} not marked as fixed yet. Send the new version anyway?`, 'Send anyway'))) return;
-  if (await act('replaceVideo', { id: v.id, url, note: $('#repNote').value }, b)) { mountPlayer(cur()); renderPanel(); }
+  if (await act('replaceVideo', { id: v.id, url, preview: $('#repPreview').value.trim(), note: $('#repNote').value }, b)) { mountPlayer(cur()); renderPanel(); }
 }
 async function doPosted(b) {
   const platforms = $$('#postBox .chk input:checked').map(i => i.value).join(', ');
@@ -1746,7 +1770,7 @@ async function doPosted(b) {
 }
 async function doUndoPost(b) { if (await act('undoPosted', { id: S.openId }, b)) renderPanel(); }
 async function doEdit(b) {
-  if (await act('updateVideo', { id: S.openId, title: $('#eTitle').value, date: $('#eDate').value, series: $('#eSeries').value, caption: $('#eCaption').value, notes: $('#eNotes').value }, b)) renderPanel();
+  if (await act('updateVideo', { id: S.openId, title: $('#eTitle').value, date: $('#eDate').value, series: $('#eSeries').value, caption: $('#eCaption').value, notes: $('#eNotes').value, preview: $('#ePreview').value.trim() }, b)) { mountPlayer(cur()); renderPanel(); }
 }
 async function doDelete(b) {
   if (!(await confirmBox('Remove this reel?', 'It will be removed from this site with its comments. The video file in Drive/GitHub is not deleted.', 'Remove', 'rose'))) return;
@@ -1813,7 +1837,7 @@ const GUIDE = {
   <ol>
     <li>ভিডিও Telegram চ্যানেলে পোস্ট করুন।</li>
     <li>পোস্টে রাইট-ক্লিক (মোবাইলে চেপে ধরে) → <b>Copy Post Link</b>। লিংক দেখতে হবে এমন: <code>https://t.me/channel/123</code></li>
-    <li>Google Sheet-এর <b>Videos</b> শিটে নতুন লাইনে লিখুন: <b>Date</b> (যেমন <code>2026-12-14</code>), <b>Title</b>, <b>Video link</b>। চাইলে Series, Caption, Note-ও দিন।</li>
+    <li>Google Sheet-এর <b>Videos</b> শিটে নতুন লাইনে লিখুন: <b>Date</b> (যেমন <code>2026-12-14</code>), <b>Title</b>, <b>Video link</b>। সাইটের ভেতরে চালাতে <b>Preview link</b>-এ Drive বা YouTube লিংক দিন (নিচের হলুদ বক্স দেখুন)। চাইলে Series, Caption, Note-ও দিন।</li>
     <li>ব্যস। কয়েক সেকেন্ডের মধ্যে সাইটে সেই তারিখের নিচে #1, #2… হিসেবে চলে আসবে, আর Sheet-এ Status নিজে থেকে “In review” হয়ে যাবে।</li>
     <li>সাইট থেকেও যোগ করা যায়: <b>Submit reel</b> → লিংক পেস্ট। এটাও Sheet-এ নতুন লাইন হিসেবে উঠে যায়।</li>
     <li>কারেকশন এলে সাইটে লাল (<b>Needs correction</b>) দেখাবে। Sheet-এর <b>Open corrections</b> কলামেও লেখাগুলো দেখা যাবে, সময়সহ (যেমন <code>1) [0:12–0:18] বানান ভুল</code>)।</li>
@@ -1835,7 +1859,7 @@ const GUIDE = {
   <h5>🎨 রঙের মানে</h5>
   <ul><li><span style="color:var(--amber);font-weight:700">হলুদ</span> In review · <span style="color:var(--rose);font-weight:700">লাল</span> Needs correction · <span style="color:var(--green);font-weight:700">সবুজ</span> Approved · <span style="color:var(--blue);font-weight:700">নীল</span> Posted</li></ul>
   <div class="tip"><b>Sheet থেকেও কাজ করা যায়:</b> Status কলামের ড্রপডাউন থেকে হাতে বদলালে সাইটেও বদলে যাবে। টাইটেল বা ক্যাপশন Sheet-এ ঠিক করলে সাইটেও আপডেট হবে।</div>
-  <div class="warn"><b>Telegram প্লেয়ার নিয়ে:</b> ভিডিও দেখা যাবে শুধু <b>public চ্যানেলের</b> পোস্টে। Private চ্যানেলের (<code>t.me/c/…</code>) ভিডিও সাইটের ভেতরে চলবে না, “Watch in Telegram” বাটনে চেপে Telegram অ্যাপে দেখতে হবে। খুব বড় ভিডিও হলে Telegram-এর ওয়েব প্লেয়ারও কখনো কখনো “View in Telegram” দেখায়। তখন রিভিউয়ের জন্য ছোট কপি (৭২০p) পোস্ট করলে সাইটেই চলবে।</div>`,
+  <div class="warn"><b>সাইটের ভেতরে ভিডিও চালাতে:</b> Telegram শুধু public চ্যানেলের ছোট ভিডিও অন্য সাইটে চালাতে দেয়। Private চ্যানেল বা বড় ফাইল সাইটে চলবে না। তাই Sheet-এর <b>Preview link</b> কলামে (অথবা সাইটে Edit details → Preview link) একই ভিডিওর একটা <b>Google Drive</b> বা <b>YouTube (Unlisted)</b> লিংক দিন। তাহলে সাইটে সেটাই চলবে, আর Telegram লিংক থাকবে ডাউনলোডের জন্য।<br><br><b>Drive লিংক:</b> ভিডিও Drive-এ আপলোড → রাইট-ক্লিক → Share → General access: <b>Anyone with the link</b> → Copy link। আপলোডের পর Drive ভিডিও প্রসেস করতে কয়েক মিনিট নেয়, তারপর চলবে।<br><b>YouTube লিংক:</b> Upload → Visibility: <b>Unlisted</b> → লিংক কপি। Unlisted ভিডিও লিংক ছাড়া কেউ খুঁজে পায় না।</div>`,
   setup: `
   <div class="tip">নিচের কাজগুলো একবারই করতে হবে (প্রায় ১৫ মিনিট, পুরো ফ্রি)। এর আগে সাইটে ঢোকা যাবে না।</div>
   <h5>ধাপ ১ — Google Sheet ও ব্যাকএন্ড</h5>
