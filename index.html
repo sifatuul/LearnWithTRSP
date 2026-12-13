@@ -69,6 +69,20 @@ label.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margi
 .login-card h1{font-size:25px;font-weight:800;letter-spacing:-.02em}
 .login-card h1 span{background:linear-gradient(135deg,var(--brand),var(--brand2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .login-card p.sub{color:var(--ink2);margin:6px 0 24px;font-size:14px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.role-opt{position:relative;cursor:pointer}
+.role-opt input{position:absolute;opacity:0;pointer-events:none}
+.role-opt span{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;border-radius:16px;border:1.5px solid var(--line);background:var(--glass2);font-size:12px;font-weight:600;color:var(--ink2);line-height:1.25;text-align:center;transition:.2s;min-height:84px;justify-content:center}
+.role-opt span svg{width:22px;height:22px}
+.role-opt:hover span{border-color:rgba(227,38,46,.35)}
+.role-opt input:checked + span{border-color:var(--brand);color:var(--ink);background:rgba(227,38,46,.08);box-shadow:0 0 0 3px rgba(227,38,46,.12)}
+.role-opt input:checked + span svg{color:var(--brand)}
+.role-opt input:focus-visible + span{outline:2px solid var(--brand);outline-offset:2px}
+.login-links{display:flex;gap:10px;justify-content:center;margin-top:20px}
+.login-links button{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);color:var(--ink2);font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.login-links button:hover{color:var(--ink);border-color:rgba(227,38,46,.35)}
+.login-links button svg{width:15px;height:15px}
+.watch-btn{background:linear-gradient(135deg,#10b981,#34d399);color:#fff !important;border:0 !important}
 .pin-inp{text-align:center;font-size:24px !important;letter-spacing:.5em;font-weight:700;padding:14px !important}
 /* header */
 .top{position:sticky;top:0;z-index:30;padding:12px 16px 0}
@@ -246,6 +260,8 @@ details.edit summary svg{width:15px;height:15px}
 pre.code{background:#0d1117;color:#d6deeb;border-radius:14px;padding:14px;font-size:12px;max-height:380px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.5;white-space:pre}
 .saving{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--ink3)}
 .saving .spin{width:14px;height:14px;border-width:2px}
+.watchchip{position:absolute;top:44px;left:10px;color:#fff;background:rgba(16,185,129,.92);text-decoration:none}
+.watchchip svg{width:11px;height:11px}
 .tgmark{position:absolute;top:44px;right:10px;width:26px;height:26px;border-radius:50%;background:#229ED9;display:grid;place-items:center;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .tgmark svg{width:13px;height:13px;margin-left:-1px}
 .player-inner iframe.tgframe{background:#fff;object-fit:initial}
@@ -406,7 +422,7 @@ var Core = (function () {
         if (str(q.text)) addComment(db, me, v, 'approval', str(q.text), '', '', q);
         log(db, me, 'approved', v, 'v' + v.version);
         notify(['poster', 'creator'], '✅ অ্যাপ্রুভ হয়েছে — পোস্ট করার জন্য রেডি', '🎬 ' + v.title + ' (v' + v.version + ')\n👤 ' + me.name + (str(q.text) ? '\n📝 ' + str(q.text) : ''), v);
-        return { msg: 'Approved — the poster can publish it now.' };
+        return { msg: 'Approved — the social media manager can post it now.' };
 
       case 'requestChanges':
         need(me, ['supervisor']);
@@ -478,19 +494,31 @@ var Core = (function () {
     throw new Error('Unknown action: ' + action);
   }
 
-  function authUser(users, pin) {
+  function roleKey(r) {
+    r = str(r).toLowerCase().replace(/[^a-z]/g, '');
+    if (r === 'creator') return 'creator';
+    if (r === 'supervisor') return 'supervisor';
+    if (r === 'poster' || r === 'socialmediamanager' || r === 'smm' || r === 'manager') return 'poster';
+    return '';
+  }
+  function authUser(users, pin, wantRole) {
     pin = str(pin);
     if (!pin) return null;
+    var want = wantRole ? roleKey(wantRole) : '';
     for (var i = 0; i < users.length; i++) {
-      var u = users[i], role = str(u.role).toLowerCase();
-      if (str(u.pin) === pin && ['creator', 'supervisor', 'poster'].indexOf(role) >= 0) return { name: str(u.name) || role, role: role };
+      var u = users[i], role = roleKey(u.role);
+      if (role && str(u.pin) === pin && (!want || want === role)) return { name: str(u.name) || role, role: role };
     }
     return null;
+  }
+  function findDriveLink(text) {
+    var m = String(text || '').match(/https?:\/\/(?:drive|docs)\.google\.com\/[^\s)\]>"']+/i);
+    return m ? m[0] : '';
   }
 
   return {
     STATUSES: STATUSES, VIDEO_COLS: VIDEO_COLS, COMMENT_COLS: COMMENT_COLS, ACTIVITY_COLS: ACTIVITY_COLS, USER_COLS: USER_COLS,
-    mutate: mutate, authUser: authUser, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
+    mutate: mutate, authUser: authUser, roleKey: roleKey, findDriveLink: findDriveLink, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
     stripExt: stripExt, range: range, guessTitle: guessTitle, bnDigits: bnDigits, blankVideo: blankVideo
   };
 })();
@@ -559,7 +587,7 @@ function setup() {
   v.getRange(2, vi.date, v.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd');
   var u = ss.getSheetByName('Users');
   if (u.getLastRow() < 2) u.getRange(2, 1, 3, 5).setValues([
-    ['Creator', 'creator', '482915', '', 'yes'], ['Supervisor', 'supervisor', '736104', '', 'yes'], ['Poster', 'poster', '259637', '', 'yes']]);
+    ['Creator', 'creator', '482915', '', 'yes'], ['Supervisor', 'supervisor', '736104', '', 'yes'], ['Social Media Manager', 'poster', '259637', '', 'yes']]);
   var first = ss.getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0) { try { ss.deleteSheet(first); } catch (e) {} }
   ss.setActiveSheet(v);
@@ -618,7 +646,7 @@ function handle_(req) {
   if (req.action === 'ping') return { ok: true, rev: rev_() };          // super fast: no sheet read
   var cache = CacheService.getScriptCache(), fails = Number(cache.get('pinFails') || 0);
   if (fails >= 25) throw new Error('Too many wrong PIN attempts. Please wait 10 minutes.');
-  var me = Core.authUser(users_(), req.pin);
+  var me = Core.authUser(users_(), req.pin, req.action === 'login' ? req.role : '');
   if (!me) { cache.put('pinFails', String(fails + 1), 600); throw new Error('Wrong PIN'); }
 
   var days = Math.min(Math.max(Number(req.days) || 45, 7), 3650);
@@ -751,6 +779,7 @@ function prepNew_(db) {
     v.id = Core.uid('v'); v.source = src.source; v.fileId = src.fileId; v.url = src.url;
     v.date = v.date || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
     v.status = v.status || 'pending'; v.version = v.version || '1';
+    if (!v.preview && Core.findDriveLink(v.caption)) { v.preview = Core.findDriveLink(v.caption); v.caption = stripLink_(v.caption, v.preview); }
     v.createdBy = v.createdBy || 'Sheet'; v.createdAt = Core.now(); v.updatedAt = Core.now();
     Core.log(db, sys, 'submitted', v, 'added in Google Sheet');
     titles.push(v.title || v.url);
@@ -810,7 +839,8 @@ function notify_(roles, subject, body, v) {
   });
   if (group) chats.push(String(group).trim());
   var buttons = [];
-  if (v && v.url && /^https?:/.test(v.url)) buttons.push({ text: '▶️ ভিডিও', url: v.url });
+  var watch = v && (v.preview || v.url);
+  if (watch && /^https?:/.test(watch)) buttons.push({ text: '▶️ ভিডিও দেখুন', url: watch });
   if (site && /^https:/.test(site)) buttons.push({ text: '🔎 সাইটে খুলুন', url: site.replace(/#.*$/, '') + (v && v.id ? '#v=' + v.id : '') });
   var html = '<b>' + tgEsc_(subject) + '</b>\n\n' + tgEsc_(body);
   chats.forEach(function (chat) {
@@ -845,7 +875,7 @@ function autoSync() {
 }
 function syncAll_(db) {
   var r = { added: 0, updated: 0, touched: 0 }, a;
-  if (prop_('TG_IMPORT') && prop_('TELEGRAM_BOT_TOKEN')) { a = syncTelegram_(db); r.added += a.added; }
+  if (prop_('TG_IMPORT') && prop_('TELEGRAM_BOT_TOKEN')) { a = syncTelegram_(db); r.added += a.added; r.touched += a.touched; }
   return r;
 }
 function dateFrom_(name) {
@@ -863,23 +893,28 @@ function syncTelegram_(db) {
   var token = prop_('TELEGRAM_BOT_TOKEN'), props = PropertiesService.getScriptProperties();
   var offset = Number(prop_('TG_OFFSET') || 0), tz = Session.getScriptTimeZone(), added = [];
   var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates?timeout=0&offset=' + offset +
-    '&allowed_updates=' + encodeURIComponent('["channel_post"]'), { muteHttpExceptions: true });
+    '&allowed_updates=' + encodeURIComponent('["channel_post","edited_channel_post"]'), { muteHttpExceptions: true });
   var data = JSON.parse(res.getContentText() || '{}');
   if (!data.ok) return { added: 0 };
-  var have = {}; db.videos.forEach(function (v) { have[v.url] = 1; });
+  var have = {}; db.videos.forEach(function (v) { have[v.url] = v; });
   data.result.forEach(function (u) {
     offset = Math.max(offset, u.update_id + 1);
-    var p = u.channel_post; if (!p) return;
+    var edited = !!u.edited_channel_post, p = u.channel_post || u.edited_channel_post; if (!p) return;
     var media = p.video || (p.document && /^video\//.test(p.document.mime_type || '') ? p.document : null);
     if (!media) return;
     var link = p.chat.username ? 'https://t.me/' + p.chat.username + '/' + p.message_id
       : 'https://t.me/c/' + String(p.chat.id).replace(/^-100/, '') + '/' + p.message_id;
-    if (have[link]) return;
-    var lines = String(p.caption || '').split('\n');
+    var drive = driveFromPost_(p), cap = stripLink_(p.caption || '', drive);
+    if (have[link]) {                       // a caption edited later (e.g. the Drive link added) fills the Preview link
+      var old = have[link];
+      if (edited && drive && !old.preview) { old.preview = drive; old.updatedAt = Core.now(); Core.log(db, { name: 'Telegram', role: 'system' }, 'edited', old, 'preview link added'); added.touched = 1; }
+      return;
+    }
+    var lines = cap.split('\n');
     var v = Core.blankVideo();
     v.id = Core.uid('v'); v.date = Utilities.formatDate(new Date(p.date * 1000), tz, 'yyyy-MM-dd');
     v.title = lines[0].trim() || Core.stripExt(media.file_name || '') || 'Untitled reel';
-    v.caption = lines.slice(1).join('\n').trim(); v.source = 'telegram'; v.url = link;
+    v.caption = lines.slice(1).join('\n').trim(); v.source = 'telegram'; v.url = link; v.preview = drive;
     v.version = '1'; v.status = 'pending'; v.createdBy = 'Telegram'; v.createdAt = Core.now(); v.updatedAt = Core.now();
     db.videos.push(v); have[link] = 1;
     Core.log(db, { name: 'Telegram', role: 'system' }, 'submitted', v, 'imported from the Telegram channel');
@@ -887,7 +922,25 @@ function syncTelegram_(db) {
   });
   props.setProperty('TG_OFFSET', String(offset));
   if (added.length) notify_(['supervisor'], '🆕 ' + added.length + 'টি নতুন রিল রিভিউর জন্য', '🎬 ' + added.join('\n🎬 '));
-  return { added: added.length };
+  return { added: added.length, touched: added.touched ? 1 : 0 };
+}
+/* The Google Drive link in a Telegram post: typed in the caption, or put behind words as a link */
+function driveFromPost_(p) {
+  var inText = Core.findDriveLink(p.caption);
+  if (inText) return inText;
+  var ents = p.caption_entities || [];
+  for (var i = 0; i < ents.length; i++) if (ents[i].type === 'text_link' && /(?:drive|docs)\.google\.com/i.test(ents[i].url || '')) return ents[i].url;
+  return '';
+}
+/* Remove the Drive link (and a short label such as "ভিডিও দেখুন:" on its line) from the caption */
+function stripLink_(text, link) {
+  text = String(text || '');
+  if (!link) return text.trim();
+  return text.split('\n').map(function (line) {
+    if (line.indexOf(link) < 0) return line;
+    var rest = line.replace(link, '').replace(/[\s:：\-–—|▶️👉🔗]+$/, '').trim();
+    return rest.length <= 20 ? null : line.replace(link, '').trim();     // a line that was only "label + link" goes away
+  }).filter(function (l) { return l !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 </script>
 
@@ -1022,7 +1075,7 @@ var Core = (function () {
         if (str(q.text)) addComment(db, me, v, 'approval', str(q.text), '', '', q);
         log(db, me, 'approved', v, 'v' + v.version);
         notify(['poster', 'creator'], '✅ অ্যাপ্রুভ হয়েছে — পোস্ট করার জন্য রেডি', '🎬 ' + v.title + ' (v' + v.version + ')\n👤 ' + me.name + (str(q.text) ? '\n📝 ' + str(q.text) : ''), v);
-        return { msg: 'Approved — the poster can publish it now.' };
+        return { msg: 'Approved — the social media manager can post it now.' };
 
       case 'requestChanges':
         need(me, ['supervisor']);
@@ -1094,19 +1147,31 @@ var Core = (function () {
     throw new Error('Unknown action: ' + action);
   }
 
-  function authUser(users, pin) {
+  function roleKey(r) {
+    r = str(r).toLowerCase().replace(/[^a-z]/g, '');
+    if (r === 'creator') return 'creator';
+    if (r === 'supervisor') return 'supervisor';
+    if (r === 'poster' || r === 'socialmediamanager' || r === 'smm' || r === 'manager') return 'poster';
+    return '';
+  }
+  function authUser(users, pin, wantRole) {
     pin = str(pin);
     if (!pin) return null;
+    var want = wantRole ? roleKey(wantRole) : '';
     for (var i = 0; i < users.length; i++) {
-      var u = users[i], role = str(u.role).toLowerCase();
-      if (str(u.pin) === pin && ['creator', 'supervisor', 'poster'].indexOf(role) >= 0) return { name: str(u.name) || role, role: role };
+      var u = users[i], role = roleKey(u.role);
+      if (role && str(u.pin) === pin && (!want || want === role)) return { name: str(u.name) || role, role: role };
     }
     return null;
+  }
+  function findDriveLink(text) {
+    var m = String(text || '').match(/https?:\/\/(?:drive|docs)\.google\.com\/[^\s)\]>"']+/i);
+    return m ? m[0] : '';
   }
 
   return {
     STATUSES: STATUSES, VIDEO_COLS: VIDEO_COLS, COMMENT_COLS: COMMENT_COLS, ACTIVITY_COLS: ACTIVITY_COLS, USER_COLS: USER_COLS,
-    mutate: mutate, authUser: authUser, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
+    mutate: mutate, authUser: authUser, roleKey: roleKey, findDriveLink: findDriveLink, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
     stripExt: stripExt, range: range, guessTitle: guessTitle, bnDigits: bnDigits, blankVideo: blankVideo
   };
 })();
@@ -1159,6 +1224,7 @@ const ICON = {
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   sparkle: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>'
 };
 const ic = (n, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${extra}>${ICON[n] || ''}</svg>`;
@@ -1169,7 +1235,7 @@ const STATUS = {
   approved: { label: 'Approved', color: '#10b981' },
   posted: { label: 'Posted', color: '#3b82f6' }
 };
-const ROLE_LABEL = { creator: 'Creator', supervisor: 'Supervisor', poster: 'Poster', system: 'System' };
+const ROLE_LABEL = { creator: 'Creator', supervisor: 'Supervisor', poster: 'Social Media Manager', system: 'System' };
 const QUEUE = { creator: 'changes', supervisor: 'pending', poster: 'approved' };
 
 const S = {
@@ -1230,6 +1296,13 @@ function linkKind(u) {
   if (m && /google\./.test(u)) return { kind: 'drive', id: m[1], url: u };
   if (/t\.me\//.test(u)) return { kind: 'telegram', url: u };
   return { kind: 'video', url: u };
+}
+function watchURL(v) {      // the link that opens the video in a new tab ("ভিডিও দেখুন")
+  const p = linkKind(v.preview);
+  if (!p) return '';
+  if (p.kind === 'drive') return `https://drive.google.com/file/d/${p.id}/view`;
+  if (p.kind === 'youtube') return `https://www.youtube.com/watch?v=${p.id}`;
+  return p.url;
 }
 const playLink = v => linkKind(v.preview) || linkKind(v.url);   // the Preview link plays first, if there is one
 function thumbURL(v) {
@@ -1333,7 +1406,11 @@ function renderLogin(err) {
       <img class="logo" src="${LOGO}" alt="TRSP logo">
       <h1>Learn with <span>TRSP</span> Reels</h1>
       <p class="sub">Daily reels review desk — submit, review, post.</p>
-      <input class="inp pin-inp" id="pin" type="password" inputmode="numeric" placeholder="••••" aria-label="PIN" autofocus>
+      <div class="roles" role="radiogroup" aria-label="Who are you?">
+        ${[['creator', 'film', 'Creator'], ['supervisor', 'checkc', 'Supervisor'], ['poster', 'megaphone', 'Social Media Manager']].map(([k, icn, l]) =>
+          `<label class="role-opt"><input type="radio" name="role" value="${k}" ${LS.get('trsp_role', 'creator') === k ? 'checked' : ''}><span>${ic(icn)}${l}</span></label>`).join('')}
+      </div>
+      <input class="inp pin-inp" id="pin" type="password" inputmode="numeric" placeholder="PIN" aria-label="PIN" autofocus>
       ${err ? `<div class="hint" style="color:var(--rose);font-weight:600;margin-top:10px">${esc(err)}</div>` : ''}
       <button class="btn primary block" style="margin-top:16px;padding:13px" type="submit">Enter</button>
       ${!apiURL() ? `<div class="hint" style="margin-top:14px;color:var(--rose);font-weight:600">Not connected yet: put your Apps Script URL in <code>CONFIG.API_URL</code> (Guide → Setup).</div>` : ''}
@@ -1347,9 +1424,11 @@ function renderLogin(err) {
     e.preventDefault();
     const pin = $('#pin').value.trim(); if (!pin) return;
     const b = $('#loginForm button[type=submit]'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    const role = ($('input[name=role]:checked') || {}).value || 'creator';
+    LS.set('trsp_role', role);
     S.pin = pin;
-    try { const d = await call('login'); applyState(d); LS.set('trsp_pin', pin); saveCache(); boot(); }
-    catch (er) { S.pin = ''; renderLogin(/wrong pin/i.test(er.message) ? 'Wrong PIN. Please try again.' : er.message === 'NOT_CONNECTED' ? '' : er.message); }
+    try { const d = await call('login', { role }); applyState(d); LS.set('trsp_pin', pin); saveCache(); boot(); }
+    catch (er) { S.pin = ''; renderLogin(/wrong pin/i.test(er.message) ? `Wrong PIN for ${ROLE_LABEL[role]}. Check the role and PIN.` : er.message === 'NOT_CONNECTED' ? '' : er.message); }
   };
 }
 function logout() { S.user = null; S.pin = ''; LS.del('trsp_pin'); closeAll(); renderLogin(); }
@@ -1454,6 +1533,7 @@ function cardHTML(v) {
     <div class="tl">${pill(v.status)}<span class="pill ver">#${v._n || ''} · v${esc(v.version || 1)}</span></div>
     ${tgInfo(v) ? `<span class="tgmark" title="Telegram">${ic('send')}</span>` : ''}
     <div class="play">${ic('play')}</div>
+    ${watchURL(v) ? `<a class="pill watchchip" href="${esc(watchURL(v))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="ভিডিও দেখুন (নতুন ট্যাবে)">${ic('play')}দেখুন</a>` : ''}
     <div class="info"><b>${esc(v.title || 'Untitled reel')}</b>
       <small>${v.series ? `<span>${esc(v.series)}</span>` : ''}${cc ? `<span>${ic('msg')}${cc}</span>` : ''}${oc ? `<span style="color:#fecdd3;font-weight:700">${ic('alert')}${oc} to fix</span>` : ''}</small>
     </div>
@@ -1583,9 +1663,10 @@ function mountPlayer(v) {
   const box = $('#pinner'); if (!box) return;
   const btn = $('#pmodeBtn'), tg = tgInfo(v), p = playLink(v) || { kind: 'none' };
   S.player = null;
-  btn.style.display = tg ? '' : 'none';
-  btn.innerHTML = `${ic('ext')}Open in Telegram`;
-  btn.onclick = () => window.open(v.url, '_blank', 'noopener');
+  const w = watchURL(v);
+  btn.style.display = (w || tg) ? '' : 'none';
+  btn.innerHTML = w ? `${ic('play')}ভিডিও দেখুন` : `${ic('ext')}Open in Telegram`;
+  btn.onclick = () => window.open(w || v.url, '_blank', 'noopener');
   const frame = src => `<iframe src="${esc(src)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   if (p.kind === 'youtube') { $('#ptime').textContent = 'YouTube'; box.innerHTML = frame(`https://www.youtube.com/embed/${p.id}?rel=0&playsinline=1&modestbranding=1`); return; }
   if (p.kind === 'drive') { $('#ptime').textContent = 'Google Drive'; box.innerHTML = frame(`https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview`); return; }
@@ -1666,7 +1747,7 @@ function actionBox(v) {
       <button class="btn primary block" style="margin-top:10px" onclick="doReplace(this)">${ic('upload')}Send v${Number(v.version || 1) + 1} for review</button>
       ${tgInfo(v) ? `<div class="hint">Post the corrected video in the Telegram channel, copy its link, paste it here. The sheet row is updated to the new link and version.</div>` : ''}
     </div>`;
-  if (s === 'approved') html += `<div class="box"><div class="okline">${ic('checkc', 'style="color:var(--green)"')}<span>Approved by <b>${esc(v.approvedBy)}</b> · ${ago(v.approvedAt)}. Waiting for the poster.</span></div></div>`;
+  if (s === 'approved') html += `<div class="box"><div class="okline">${ic('checkc', 'style="color:var(--green)"')}<span>Approved by <b>${esc(v.approvedBy)}</b> · ${ago(v.approvedAt)}. Waiting for the social media manager.</span></div></div>`;
   if (s === 'posted') html += `<div class="box">${postedLine(v)}</div>`;
   return html;
 }
@@ -1713,6 +1794,7 @@ function renderPanel() {
     </div>
     ${steps(v)}
     <div class="row" style="margin-top:12px">
+      ${watchURL(v) ? `<a class="btn sm watch-btn" href="${esc(watchURL(v))}" target="_blank" rel="noopener">${ic('play')}ভিডিও দেখুন</a>` : ''}
       ${tgInfo(v) ? '' : `<a class="btn sm" href="${esc(downloadURL(v))}" target="_blank" rel="noopener" download>${ic('download')}Download</a>`}
       ${tgInfo(v) ? `<a class="btn sm" href="${esc(v.url)}" target="_blank" rel="noopener">${ic('send')}Open in Telegram</a>` : ''}
       <button class="btn sm" onclick="copyText(location.href,'Link to this reel copied')">${ic('share')}Copy link</button>
@@ -1832,10 +1914,10 @@ function exportCSV() {
 }
 const GUIDE = {
   use: `
-  <div class="tip">তিন ধরনের মানুষ এই সাইটে কাজ করবেন: <b>Creator</b> (ভিডিও বানান), <b>Supervisor</b> (রিভিউ করেন) আর <b>Poster</b> (পেজে পোস্ট করেন)। প্রত্যেকের আলাদা PIN; PIN দিয়ে ঢুকলেই সাইট বুঝে যায় কে কী করতে পারবে।</div>
+  <div class="tip">তিন ধরনের মানুষ এই সাইটে কাজ করবেন: <b>Creator</b> (ভিডিও বানান), <b>Supervisor</b> (রিভিউ করেন) আর <b>Social Media Manager</b> (পেজে পোস্ট করেন)। প্রত্যেকের আলাদা PIN; PIN দিয়ে ঢুকলেই সাইট বুঝে যায় কে কী করতে পারবে।</div>
   <h5>🎬 Creator — ভিডিও জমা দেওয়া (Telegram + Google Sheet)</h5>
   <ol>
-    <li>ভিডিও Telegram চ্যানেলে পোস্ট করুন।</li>
+    <li>ভিডিও Telegram চ্যানেলে <b>ফাইল হিসেবে</b> পোস্ট করুন। ক্যাপশনে একই ভিডিওর <b>Google Drive লিংক</b> দিন (যেমন শেষ লাইনে <code>ভিডিও দেখুন: https://drive.google.com/…</code>)। সাইট লিংকটা আলাদা করে নিয়ে <b>“ভিডিও দেখুন”</b> বাটন বানাবে, আর ক্যাপশন থেকে লিংকটা সরিয়ে দেবে।</li>
     <li>পোস্টে রাইট-ক্লিক (মোবাইলে চেপে ধরে) → <b>Copy Post Link</b>। লিংক দেখতে হবে এমন: <code>https://t.me/channel/123</code></li>
     <li>Google Sheet-এর <b>Videos</b> শিটে নতুন লাইনে লিখুন: <b>Date</b> (যেমন <code>2026-12-14</code>), <b>Title</b>, <b>Video link</b>। সাইটের ভেতরে চালাতে <b>Preview link</b>-এ Drive বা YouTube লিংক দিন (নিচের হলুদ বক্স দেখুন)। চাইলে Series, Caption, Note-ও দিন।</li>
     <li>ব্যস। কয়েক সেকেন্ডের মধ্যে সাইটে সেই তারিখের নিচে #1, #2… হিসেবে চলে আসবে, আর Sheet-এ Status নিজে থেকে “In review” হয়ে যাবে।</li>
@@ -1850,7 +1932,7 @@ const GUIDE = {
     <li>কারেকশন লাগলে লিখুন কী বদলাতে হবে। কোন অংশে সমস্যা, সেটা প্লেয়ারে যে সময় দেখায় তা From/To ঘরে লিখুন (যেমন <code>0:12</code>)। তারপর <b>Send correction</b>।</li>
     <li>কিবোর্ডে ← → দিয়ে আগের বা পরের রিলে যাওয়া যায়। প্রতিদিনের পাশে <b>Summary</b> চাপলে দিনের রিপোর্ট কপি হয়।</li>
   </ol>
-  <h5>📢 Poster — পোস্ট করা</h5>
+  <h5>📢 Social Media Manager — পোস্ট করা</h5>
   <ol>
     <li><b>My queue</b>-তে সবুজ (<b>Approved</b>) রিল দেখাবে।</li>
     <li><b>Download from Telegram</b> চাপলে পোস্টটা Telegram-এ খুলবে, সেখান থেকে ডাউনলোড করুন। <b>Copy caption</b> দিয়ে ক্যাপশন কপি করুন।</li>
@@ -1868,7 +1950,7 @@ const GUIDE = {
     <li><b>Extensions → Apps Script</b>। যা কোড আছে মুছে দিন, তারপর <b>Backend code</b> ট্যাবের কোড পেস্ট করে 💾 Save।</li>
     <li>⚙️ <b>Project Settings → Time zone</b> → <code>(GMT+06:00) Dhaka</code>।</li>
     <li>ফাংশন লিস্ট থেকে <code>setup</code> বেছে <b>Run</b> চাপুন। পারমিশন চাইলে: Review permissions → আপনার অ্যাকাউন্ট → Advanced → Go to project → Allow।</li>
-    <li>Sheet-এ <b>Videos, Comments, Activity, Users</b> শিট তৈরি হবে। <b>Users</b> শিটে প্রত্যেকের Name, Role, PIN (৬ সংখ্যা) দিন। নমুনা PIN অবশ্যই বদলাবেন। (Telegram chat ID পরে ধাপ ৪-এ।)</li>
+    <li>Sheet-এ <b>Videos, Comments, Activity, Users</b> শিট তৈরি হবে। <b>Users</b> শিটে প্রত্যেকের Name, Role (<code>creator</code> / <code>supervisor</code> / <code>poster</code> — Social Media Manager-এর জন্য <code>poster</code>), PIN (৬ সংখ্যা) দিন। নমুনা PIN অবশ্যই বদলাবেন। (Telegram chat ID পরে ধাপ ৪-এ।)</li>
   </ol>
   <h5>ধাপ ২ — Web App চালু করা</h5>
   <ol>
@@ -1894,7 +1976,7 @@ const GUIDE = {
   <div class="tip"><b>কে কোন মেসেজ পাবেন:</b><br>
   🆕 নতুন রিল / 🔁 সংশোধিত রিল → Supervisor<br>
   ✏️ কারেকশন লাগবে (কী আর কোন সময়ে) → Creator<br>
-  ✅ অ্যাপ্রুভ হয়েছে, পোস্টের জন্য রেডি → Poster ও Creator<br>
+  ✅ অ্যাপ্রুভ হয়েছে, পোস্টের জন্য রেডি → Social Media Manager ও Creator<br>
   📢 পাবলিশ হয়েছে (কোথায়, লিংকসহ) → Creator ও Supervisor<br>
   💬 কমেন্ট → বাকি দুজন<br>
   কেউ মেসেজ না চাইলে Users শিটের <b>Notify</b> কলামে <code>no</code> লিখুন। গ্রুপ সেট করা থাকলে গ্রুপে সব মেসেজ যায়।</div>

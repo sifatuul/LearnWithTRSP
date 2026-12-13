@@ -115,7 +115,7 @@ var Core = (function () {
         if (str(q.text)) addComment(db, me, v, 'approval', str(q.text), '', '', q);
         log(db, me, 'approved', v, 'v' + v.version);
         notify(['poster', 'creator'], '✅ অ্যাপ্রুভ হয়েছে — পোস্ট করার জন্য রেডি', '🎬 ' + v.title + ' (v' + v.version + ')\n👤 ' + me.name + (str(q.text) ? '\n📝 ' + str(q.text) : ''), v);
-        return { msg: 'Approved — the poster can publish it now.' };
+        return { msg: 'Approved — the social media manager can post it now.' };
 
       case 'requestChanges':
         need(me, ['supervisor']);
@@ -187,19 +187,31 @@ var Core = (function () {
     throw new Error('Unknown action: ' + action);
   }
 
-  function authUser(users, pin) {
+  function roleKey(r) {
+    r = str(r).toLowerCase().replace(/[^a-z]/g, '');
+    if (r === 'creator') return 'creator';
+    if (r === 'supervisor') return 'supervisor';
+    if (r === 'poster' || r === 'socialmediamanager' || r === 'smm' || r === 'manager') return 'poster';
+    return '';
+  }
+  function authUser(users, pin, wantRole) {
     pin = str(pin);
     if (!pin) return null;
+    var want = wantRole ? roleKey(wantRole) : '';
     for (var i = 0; i < users.length; i++) {
-      var u = users[i], role = str(u.role).toLowerCase();
-      if (str(u.pin) === pin && ['creator', 'supervisor', 'poster'].indexOf(role) >= 0) return { name: str(u.name) || role, role: role };
+      var u = users[i], role = roleKey(u.role);
+      if (role && str(u.pin) === pin && (!want || want === role)) return { name: str(u.name) || role, role: role };
     }
     return null;
+  }
+  function findDriveLink(text) {
+    var m = String(text || '').match(/https?:\/\/(?:drive|docs)\.google\.com\/[^\s)\]>"']+/i);
+    return m ? m[0] : '';
   }
 
   return {
     STATUSES: STATUSES, VIDEO_COLS: VIDEO_COLS, COMMENT_COLS: COMMENT_COLS, ACTIVITY_COLS: ACTIVITY_COLS, USER_COLS: USER_COLS,
-    mutate: mutate, authUser: authUser, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
+    mutate: mutate, authUser: authUser, roleKey: roleKey, findDriveLink: findDriveLink, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
     stripExt: stripExt, range: range, guessTitle: guessTitle, bnDigits: bnDigits, blankVideo: blankVideo
   };
 })();
@@ -268,7 +280,7 @@ function setup() {
   v.getRange(2, vi.date, v.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd');
   var u = ss.getSheetByName('Users');
   if (u.getLastRow() < 2) u.getRange(2, 1, 3, 5).setValues([
-    ['Creator', 'creator', '482915', '', 'yes'], ['Supervisor', 'supervisor', '736104', '', 'yes'], ['Poster', 'poster', '259637', '', 'yes']]);
+    ['Creator', 'creator', '482915', '', 'yes'], ['Supervisor', 'supervisor', '736104', '', 'yes'], ['Social Media Manager', 'poster', '259637', '', 'yes']]);
   var first = ss.getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0) { try { ss.deleteSheet(first); } catch (e) {} }
   ss.setActiveSheet(v);
@@ -327,7 +339,7 @@ function handle_(req) {
   if (req.action === 'ping') return { ok: true, rev: rev_() };          // super fast: no sheet read
   var cache = CacheService.getScriptCache(), fails = Number(cache.get('pinFails') || 0);
   if (fails >= 25) throw new Error('Too many wrong PIN attempts. Please wait 10 minutes.');
-  var me = Core.authUser(users_(), req.pin);
+  var me = Core.authUser(users_(), req.pin, req.action === 'login' ? req.role : '');
   if (!me) { cache.put('pinFails', String(fails + 1), 600); throw new Error('Wrong PIN'); }
 
   var days = Math.min(Math.max(Number(req.days) || 45, 7), 3650);
@@ -460,6 +472,7 @@ function prepNew_(db) {
     v.id = Core.uid('v'); v.source = src.source; v.fileId = src.fileId; v.url = src.url;
     v.date = v.date || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
     v.status = v.status || 'pending'; v.version = v.version || '1';
+    if (!v.preview && Core.findDriveLink(v.caption)) { v.preview = Core.findDriveLink(v.caption); v.caption = stripLink_(v.caption, v.preview); }
     v.createdBy = v.createdBy || 'Sheet'; v.createdAt = Core.now(); v.updatedAt = Core.now();
     Core.log(db, sys, 'submitted', v, 'added in Google Sheet');
     titles.push(v.title || v.url);
@@ -519,7 +532,8 @@ function notify_(roles, subject, body, v) {
   });
   if (group) chats.push(String(group).trim());
   var buttons = [];
-  if (v && v.url && /^https?:/.test(v.url)) buttons.push({ text: '▶️ ভিডিও', url: v.url });
+  var watch = v && (v.preview || v.url);
+  if (watch && /^https?:/.test(watch)) buttons.push({ text: '▶️ ভিডিও দেখুন', url: watch });
   if (site && /^https:/.test(site)) buttons.push({ text: '🔎 সাইটে খুলুন', url: site.replace(/#.*$/, '') + (v && v.id ? '#v=' + v.id : '') });
   var html = '<b>' + tgEsc_(subject) + '</b>\n\n' + tgEsc_(body);
   chats.forEach(function (chat) {
@@ -554,7 +568,7 @@ function autoSync() {
 }
 function syncAll_(db) {
   var r = { added: 0, updated: 0, touched: 0 }, a;
-  if (prop_('TG_IMPORT') && prop_('TELEGRAM_BOT_TOKEN')) { a = syncTelegram_(db); r.added += a.added; }
+  if (prop_('TG_IMPORT') && prop_('TELEGRAM_BOT_TOKEN')) { a = syncTelegram_(db); r.added += a.added; r.touched += a.touched; }
   return r;
 }
 function dateFrom_(name) {
@@ -572,23 +586,28 @@ function syncTelegram_(db) {
   var token = prop_('TELEGRAM_BOT_TOKEN'), props = PropertiesService.getScriptProperties();
   var offset = Number(prop_('TG_OFFSET') || 0), tz = Session.getScriptTimeZone(), added = [];
   var res = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/getUpdates?timeout=0&offset=' + offset +
-    '&allowed_updates=' + encodeURIComponent('["channel_post"]'), { muteHttpExceptions: true });
+    '&allowed_updates=' + encodeURIComponent('["channel_post","edited_channel_post"]'), { muteHttpExceptions: true });
   var data = JSON.parse(res.getContentText() || '{}');
   if (!data.ok) return { added: 0 };
-  var have = {}; db.videos.forEach(function (v) { have[v.url] = 1; });
+  var have = {}; db.videos.forEach(function (v) { have[v.url] = v; });
   data.result.forEach(function (u) {
     offset = Math.max(offset, u.update_id + 1);
-    var p = u.channel_post; if (!p) return;
+    var edited = !!u.edited_channel_post, p = u.channel_post || u.edited_channel_post; if (!p) return;
     var media = p.video || (p.document && /^video\//.test(p.document.mime_type || '') ? p.document : null);
     if (!media) return;
     var link = p.chat.username ? 'https://t.me/' + p.chat.username + '/' + p.message_id
       : 'https://t.me/c/' + String(p.chat.id).replace(/^-100/, '') + '/' + p.message_id;
-    if (have[link]) return;
-    var lines = String(p.caption || '').split('\n');
+    var drive = driveFromPost_(p), cap = stripLink_(p.caption || '', drive);
+    if (have[link]) {                       // a caption edited later (e.g. the Drive link added) fills the Preview link
+      var old = have[link];
+      if (edited && drive && !old.preview) { old.preview = drive; old.updatedAt = Core.now(); Core.log(db, { name: 'Telegram', role: 'system' }, 'edited', old, 'preview link added'); added.touched = 1; }
+      return;
+    }
+    var lines = cap.split('\n');
     var v = Core.blankVideo();
     v.id = Core.uid('v'); v.date = Utilities.formatDate(new Date(p.date * 1000), tz, 'yyyy-MM-dd');
     v.title = lines[0].trim() || Core.stripExt(media.file_name || '') || 'Untitled reel';
-    v.caption = lines.slice(1).join('\n').trim(); v.source = 'telegram'; v.url = link;
+    v.caption = lines.slice(1).join('\n').trim(); v.source = 'telegram'; v.url = link; v.preview = drive;
     v.version = '1'; v.status = 'pending'; v.createdBy = 'Telegram'; v.createdAt = Core.now(); v.updatedAt = Core.now();
     db.videos.push(v); have[link] = 1;
     Core.log(db, { name: 'Telegram', role: 'system' }, 'submitted', v, 'imported from the Telegram channel');
@@ -596,5 +615,23 @@ function syncTelegram_(db) {
   });
   props.setProperty('TG_OFFSET', String(offset));
   if (added.length) notify_(['supervisor'], '🆕 ' + added.length + 'টি নতুন রিল রিভিউর জন্য', '🎬 ' + added.join('\n🎬 '));
-  return { added: added.length };
+  return { added: added.length, touched: added.touched ? 1 : 0 };
+}
+/* The Google Drive link in a Telegram post: typed in the caption, or put behind words as a link */
+function driveFromPost_(p) {
+  var inText = Core.findDriveLink(p.caption);
+  if (inText) return inText;
+  var ents = p.caption_entities || [];
+  for (var i = 0; i < ents.length; i++) if (ents[i].type === 'text_link' && /(?:drive|docs)\.google\.com/i.test(ents[i].url || '')) return ents[i].url;
+  return '';
+}
+/* Remove the Drive link (and a short label such as "ভিডিও দেখুন:" on its line) from the caption */
+function stripLink_(text, link) {
+  text = String(text || '');
+  if (!link) return text.trim();
+  return text.split('\n').map(function (line) {
+    if (line.indexOf(link) < 0) return line;
+    var rest = line.replace(link, '').replace(/[\s:：\-–—|▶️👉🔗]+$/, '').trim();
+    return rest.length <= 20 ? null : line.replace(link, '').trim();     // a line that was only "label + link" goes away
+  }).filter(function (l) { return l !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
