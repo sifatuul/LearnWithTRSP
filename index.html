@@ -295,7 +295,7 @@ var Core = (function () {
   var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
   var COMMENT_COLS = ['id', 'videoId', 'version', 'author', 'role', 'type', 'text', 'tStart', 'tEnd', 'resolved', 'resolvedBy', 'createdAt'];
   var ACTIVITY_COLS = ['id', 'time', 'actor', 'role', 'action', 'videoId', 'title', 'detail'];
-  var USER_COLS = ['name', 'role', 'pin', 'email', 'telegram', 'notify'];
+  var USER_COLS = ['name', 'role', 'pin', 'telegram', 'notify'];
 
   function now() { return new Date().toISOString(); }
   function uid(p) { return p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
@@ -372,7 +372,7 @@ var Core = (function () {
         v.createdBy = me.name; v.createdAt = now(); v.updatedAt = now();
         db.videos.push(v);
         log(db, me, 'submitted', v, '');
-        notify(['supervisor'], 'New reel to review: ' + v.title, me.name + ' submitted "' + v.title + '" (' + v.date + ') for review.' + (v.notes ? '\nNote: ' + v.notes : ''));
+        notify(['supervisor'], '🆕 নতুন রিল রিভিউর জন্য', '🎬 ' + v.title + '\n📅 ' + v.date + '\n👤 ' + me.name + (v.notes ? '\n📝 ' + v.notes : ''), v);
         return { msg: 'Reel submitted for review.' };
 
       case 'updateVideo':
@@ -395,7 +395,7 @@ var Core = (function () {
         v.version = String(Number(v.version || 1) + 1); v.status = 'pending'; clearReview(v); v.updatedAt = now();
         if (str(q.note)) addComment(db, me, v, 'note', 'What changed in v' + v.version + ': ' + str(q.note), '', '', q);
         log(db, me, 'replaced', v, 'uploaded v' + v.version);
-        notify(['supervisor'], 'Corrected reel v' + v.version + ': ' + v.title, me.name + ' uploaded a corrected version (v' + v.version + ') of "' + v.title + '".' + (str(q.note) ? '\nWhat changed: ' + str(q.note) : ''));
+        notify(['supervisor'], '🔁 সংশোধিত রিল (v' + v.version + ') রিভিউর জন্য', '🎬 ' + v.title + '\n👤 ' + me.name + (str(q.note) ? '\n📝 কী বদলেছে: ' + str(q.note) : ''), v);
         return { msg: 'New version v' + v.version + ' sent for review.' };
 
       case 'approve':
@@ -405,7 +405,7 @@ var Core = (function () {
         db.comments.forEach(function (x) { if (x.videoId === v.id && x.type === 'correction' && !x.resolved) { x.resolved = 'yes'; x.resolvedBy = me.name; } });
         if (str(q.text)) addComment(db, me, v, 'approval', str(q.text), '', '', q);
         log(db, me, 'approved', v, 'v' + v.version);
-        notify(['poster', 'creator'], 'Approved: ' + v.title, '"' + v.title + '" (v' + v.version + ') was approved by ' + me.name + ' and is ready to post.' + (str(q.text) ? '\nNote: ' + str(q.text) : ''));
+        notify(['poster', 'creator'], '✅ অ্যাপ্রুভ হয়েছে — পোস্ট করার জন্য রেডি', '🎬 ' + v.title + ' (v' + v.version + ')\n👤 ' + me.name + (str(q.text) ? '\n📝 ' + str(q.text) : ''), v);
         return { msg: 'Approved — the poster can publish it now.' };
 
       case 'requestChanges':
@@ -415,7 +415,7 @@ var Core = (function () {
         c = addComment(db, me, v, 'correction', text, q.tStart, q.tEnd, q);
         v.status = 'changes'; v.approvedBy = ''; v.approvedAt = ''; v.updatedAt = now();
         log(db, me, 'requested correction', v, (range(c.tStart, c.tEnd) ? '[' + range(c.tStart, c.tEnd) + '] ' : '') + text.slice(0, 90));
-        notify(['creator'], 'Correction needed: ' + v.title, me.name + ' asked for a correction on "' + v.title + '" (v' + v.version + '):\n' + (range(c.tStart, c.tEnd) ? 'At ' + range(c.tStart, c.tEnd) + ' — ' : '') + text);
+        notify(['creator'], '✏️ কারেকশন লাগবে', '🎬 ' + v.title + ' (v' + v.version + ')' + (range(c.tStart, c.tEnd) ? '\n⏱ ' + range(c.tStart, c.tEnd) : '') + '\n📝 ' + text + '\n👤 ' + me.name, v);
         return { msg: 'Correction sent to the creator.' };
 
       case 'comment':
@@ -423,7 +423,7 @@ var Core = (function () {
         if (!text) throw new Error('Comment is empty.');
         c = addComment(db, me, v, 'note', text, q.tStart, q.tEnd, q);
         log(db, me, 'commented', v, text.slice(0, 90));
-        notify(others(me.role), 'New comment on ' + v.title, me.name + ' (' + me.role + ') commented on "' + v.title + '":\n' + (range(c.tStart, c.tEnd) ? 'At ' + range(c.tStart, c.tEnd) + ' — ' : '') + text);
+        notify(others(me.role), '💬 নতুন কমেন্ট', '🎬 ' + v.title + (range(c.tStart, c.tEnd) ? '\n⏱ ' + range(c.tStart, c.tEnd) : '') + '\n📝 ' + text + '\n👤 ' + me.name, v);
         return { msg: 'Comment added.' };
 
       case 'resolveComment':
@@ -442,7 +442,7 @@ var Core = (function () {
         if (v.status !== 'approved' && v.status !== 'posted') throw new Error('Only approved reels can be marked as posted.');
         v.status = 'posted'; v.postedBy = me.name; v.postedAt = now(); v.platforms = str(q.platforms); v.postLink = str(q.postLink); v.updatedAt = now();
         log(db, me, 'posted', v, v.platforms || '');
-        notify(['creator', 'supervisor'], 'Posted: ' + v.title, me.name + ' posted "' + v.title + '"' + (v.platforms ? ' on ' + v.platforms : '') + '.' + (v.postLink ? '\nLink: ' + v.postLink : ''));
+        notify(['creator', 'supervisor'], '📢 পাবলিশ হয়েছে', '🎬 ' + v.title + (v.platforms ? '\n📍 ' + v.platforms : '') + (v.postLink ? '\n🔗 ' + v.postLink : '') + '\n👤 ' + me.name, v);
         return { msg: 'Marked as posted. Nice!' };
 
       case 'undoPosted':
@@ -507,8 +507,9 @@ var Core = (function () {
  * The site picks new rows up by itself; status, corrections and "posted" are written back to the row.
  *
  * Optional Script properties (Project Settings → Script properties):
- *   TELEGRAM_BOT_TOKEN   – bot for phone notifications (+ optional channel auto-import)
- *   SITE_URL             – your GitHub Pages link (added to notifications)
+ *   TELEGRAM_BOT_TOKEN   – bot that sends all notifications (+ optional channel auto-import)
+ *   TELEGRAM_GROUP_ID    – optional: a Telegram group where the whole team gets every update
+ *   SITE_URL             – your GitHub Pages link (adds an "Open in site" button to notifications)
  */
 
 var SHEETS = {
@@ -527,7 +528,7 @@ var SHEETS = {
     ['time', 'Time'], ['actor', 'Who'], ['role', 'Role'], ['action', 'Action'], ['title', 'Reel'], ['detail', 'Detail'],
     ['id', 'id'], ['videoId', 'videoId']] },
   users: { name: 'Users', cols: [
-    ['name', 'Name'], ['role', 'Role'], ['pin', 'PIN'], ['email', 'Email'], ['telegram', 'Telegram chat ID'], ['notify', 'Notify']] }
+    ['name', 'Name'], ['role', 'Role'], ['pin', 'PIN'], ['telegram', 'Telegram chat ID'], ['notify', 'Notify']] }
 };
 var STATUS_LABEL = { pending: 'In review', changes: 'Needs correction', approved: 'Approved', posted: 'Posted' };
 var FIRST_SYSTEM_COL = 'id';
@@ -553,14 +554,13 @@ function setup() {
   }));
   v.getRange(2, vi.date, v.getMaxRows() - 1, 1).setNumberFormat('yyyy-mm-dd');
   var u = ss.getSheetByName('Users');
-  if (u.getLastRow() < 2) u.getRange(2, 1, 3, 6).setValues([
-    ['Creator', 'creator', '482915', '', '', 'yes'], ['Supervisor', 'supervisor', '736104', '', '', 'yes'], ['Poster', 'poster', '259637', '', '', 'yes']]);
+  if (u.getLastRow() < 2) u.getRange(2, 1, 3, 5).setValues([
+    ['Creator', 'creator', '482915', '', 'yes'], ['Supervisor', 'supervisor', '736104', '', 'yes'], ['Poster', 'poster', '259637', '', 'yes']]);
   var first = ss.getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0) { try { ss.deleteSheet(first); } catch (e) {} }
   ss.setActiveSheet(v);
   ScriptApp.getProjectTriggers().forEach(function (t) { if (/^(syncDrive|autoSync)$/.test(t.getHandlerFunction())) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('autoSync').timeBased().everyMinutes(5).create();
-  try { MailApp.getRemainingDailyQuota(); } catch (e) {}
   bump_();
   Logger.log('Setup done. Change the PINs in the Users sheet, then Deploy → Web app.');
 }
@@ -751,7 +751,7 @@ function prepNew_(db) {
     Core.log(db, sys, 'submitted', v, 'added in Google Sheet');
     titles.push(v.title || v.url);
   });
-  if (titles.length) notify_(['supervisor'], titles.length + ' new reel(s) to review', 'New in the sheet:\n• ' + titles.join('\n• '));
+  if (titles.length) notify_(['supervisor'], '🆕 ' + titles.length + 'টি নতুন রিল রিভিউর জন্য', '🎬 ' + titles.join('\n🎬 '));
 }
 function decorate_(db) {
   var byV = {}, open = {};
@@ -790,26 +790,43 @@ function saveDb_(db) { decorate_(db); saveTable_('videos', db.videos); saveTable
 
 /* ======================= environment for the shared logic ======================= */
 var ENV_ = {
-  notify: function (roles, subject, body) { notify_(roles, subject, body); },
+  notify: function (roles, subject, body, v) { notify_(roles, subject, body, v); },
   syncDrive: function (db) { return syncAll_(db); }
 };
 
-/* ======================= notifications: e-mail + Telegram ======================= */
-function notify_(roles, subject, body) {
-  var site = prop_('SITE_URL'), token = prop_('TELEGRAM_BOT_TOKEN');
-  var text = body + (site ? '\n\nOpen: ' + site : '');
+/* ======================= notifications: Telegram only =======================
+   Each person: Users sheet → "Telegram chat ID".  Optional: TELEGRAM_GROUP_ID = a group where the whole team gets every update. */
+function notify_(roles, subject, body, v) {
+  var token = prop_('TELEGRAM_BOT_TOKEN');
+  if (!token) return;
+  var site = prop_('SITE_URL'), group = prop_('TELEGRAM_GROUP_ID'), sent = {}, chats = [];
   users_().forEach(function (u) {
-    if (roles.indexOf(String(u.role).trim().toLowerCase()) < 0 || /^no/i.test(u.notify)) return;
-    if (/@/.test(u.email)) { try { MailApp.sendEmail({ to: u.email.trim(), subject: '[TRSP Reels] ' + subject, body: text, name: 'Learn with TRSP Reels' }); } catch (e) {} }
-    if (token && String(u.telegram).trim()) {
-      try {
-        UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
-          method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-          payload: JSON.stringify({ chat_id: String(u.telegram).trim(), text: '🎬 ' + subject + '\n\n' + text, disable_web_page_preview: true })
-        });
-      } catch (e) {}
-    }
+    var id = String(u.telegram || '').trim();
+    if (id && roles.indexOf(String(u.role).trim().toLowerCase()) >= 0 && !/^no/i.test(u.notify)) chats.push(id);
   });
+  if (group) chats.push(String(group).trim());
+  var buttons = [];
+  if (v && v.url && /^https?:/.test(v.url)) buttons.push({ text: '▶️ ভিডিও', url: v.url });
+  if (site && /^https:/.test(site)) buttons.push({ text: '🔎 সাইটে খুলুন', url: site.replace(/#.*$/, '') + (v && v.id ? '#v=' + v.id : '') });
+  var html = '<b>' + tgEsc_(subject) + '</b>\n\n' + tgEsc_(body);
+  chats.forEach(function (chat) {
+    if (sent[chat]) return; sent[chat] = 1;
+    var payload = { chat_id: chat, text: html, parse_mode: 'HTML', disable_web_page_preview: true };
+    if (buttons.length) payload.reply_markup = { inline_keyboard: [buttons] };
+    try {
+      UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+        method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  });
+}
+function tgEsc_(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+/* Run once to check: sends a test message to everyone in the Users sheet who has a Telegram chat ID (and the group). */
+function testTelegram() {
+  if (!prop_('TELEGRAM_BOT_TOKEN')) throw new Error('Set the Script property TELEGRAM_BOT_TOKEN first.');
+  notify_(['creator', 'supervisor', 'poster'], '🔔 টেস্ট নোটিফিকেশন', 'Learn with TRSP Reels থেকে নোটিফিকেশন ঠিকমতো আসছে ✅');
+  Logger.log('Sent. Check Telegram.');
 }
 
 /* ======================= auto-import (every 5 min + "Sync" button) ======================= */
@@ -865,7 +882,7 @@ function syncTelegram_(db) {
     added.push(v.title);
   });
   props.setProperty('TG_OFFSET', String(offset));
-  if (added.length) notify_(['supervisor'], added.length + ' new reel(s) to review', 'New from Telegram:\n• ' + added.join('\n• '));
+  if (added.length) notify_(['supervisor'], '🆕 ' + added.length + 'টি নতুন রিল রিভিউর জন্য', '🎬 ' + added.join('\n🎬 '));
   return { added: added.length };
 }
 </script>
@@ -890,7 +907,7 @@ var Core = (function () {
   var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
   var COMMENT_COLS = ['id', 'videoId', 'version', 'author', 'role', 'type', 'text', 'tStart', 'tEnd', 'resolved', 'resolvedBy', 'createdAt'];
   var ACTIVITY_COLS = ['id', 'time', 'actor', 'role', 'action', 'videoId', 'title', 'detail'];
-  var USER_COLS = ['name', 'role', 'pin', 'email', 'telegram', 'notify'];
+  var USER_COLS = ['name', 'role', 'pin', 'telegram', 'notify'];
 
   function now() { return new Date().toISOString(); }
   function uid(p) { return p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
@@ -967,7 +984,7 @@ var Core = (function () {
         v.createdBy = me.name; v.createdAt = now(); v.updatedAt = now();
         db.videos.push(v);
         log(db, me, 'submitted', v, '');
-        notify(['supervisor'], 'New reel to review: ' + v.title, me.name + ' submitted "' + v.title + '" (' + v.date + ') for review.' + (v.notes ? '\nNote: ' + v.notes : ''));
+        notify(['supervisor'], '🆕 নতুন রিল রিভিউর জন্য', '🎬 ' + v.title + '\n📅 ' + v.date + '\n👤 ' + me.name + (v.notes ? '\n📝 ' + v.notes : ''), v);
         return { msg: 'Reel submitted for review.' };
 
       case 'updateVideo':
@@ -990,7 +1007,7 @@ var Core = (function () {
         v.version = String(Number(v.version || 1) + 1); v.status = 'pending'; clearReview(v); v.updatedAt = now();
         if (str(q.note)) addComment(db, me, v, 'note', 'What changed in v' + v.version + ': ' + str(q.note), '', '', q);
         log(db, me, 'replaced', v, 'uploaded v' + v.version);
-        notify(['supervisor'], 'Corrected reel v' + v.version + ': ' + v.title, me.name + ' uploaded a corrected version (v' + v.version + ') of "' + v.title + '".' + (str(q.note) ? '\nWhat changed: ' + str(q.note) : ''));
+        notify(['supervisor'], '🔁 সংশোধিত রিল (v' + v.version + ') রিভিউর জন্য', '🎬 ' + v.title + '\n👤 ' + me.name + (str(q.note) ? '\n📝 কী বদলেছে: ' + str(q.note) : ''), v);
         return { msg: 'New version v' + v.version + ' sent for review.' };
 
       case 'approve':
@@ -1000,7 +1017,7 @@ var Core = (function () {
         db.comments.forEach(function (x) { if (x.videoId === v.id && x.type === 'correction' && !x.resolved) { x.resolved = 'yes'; x.resolvedBy = me.name; } });
         if (str(q.text)) addComment(db, me, v, 'approval', str(q.text), '', '', q);
         log(db, me, 'approved', v, 'v' + v.version);
-        notify(['poster', 'creator'], 'Approved: ' + v.title, '"' + v.title + '" (v' + v.version + ') was approved by ' + me.name + ' and is ready to post.' + (str(q.text) ? '\nNote: ' + str(q.text) : ''));
+        notify(['poster', 'creator'], '✅ অ্যাপ্রুভ হয়েছে — পোস্ট করার জন্য রেডি', '🎬 ' + v.title + ' (v' + v.version + ')\n👤 ' + me.name + (str(q.text) ? '\n📝 ' + str(q.text) : ''), v);
         return { msg: 'Approved — the poster can publish it now.' };
 
       case 'requestChanges':
@@ -1010,7 +1027,7 @@ var Core = (function () {
         c = addComment(db, me, v, 'correction', text, q.tStart, q.tEnd, q);
         v.status = 'changes'; v.approvedBy = ''; v.approvedAt = ''; v.updatedAt = now();
         log(db, me, 'requested correction', v, (range(c.tStart, c.tEnd) ? '[' + range(c.tStart, c.tEnd) + '] ' : '') + text.slice(0, 90));
-        notify(['creator'], 'Correction needed: ' + v.title, me.name + ' asked for a correction on "' + v.title + '" (v' + v.version + '):\n' + (range(c.tStart, c.tEnd) ? 'At ' + range(c.tStart, c.tEnd) + ' — ' : '') + text);
+        notify(['creator'], '✏️ কারেকশন লাগবে', '🎬 ' + v.title + ' (v' + v.version + ')' + (range(c.tStart, c.tEnd) ? '\n⏱ ' + range(c.tStart, c.tEnd) : '') + '\n📝 ' + text + '\n👤 ' + me.name, v);
         return { msg: 'Correction sent to the creator.' };
 
       case 'comment':
@@ -1018,7 +1035,7 @@ var Core = (function () {
         if (!text) throw new Error('Comment is empty.');
         c = addComment(db, me, v, 'note', text, q.tStart, q.tEnd, q);
         log(db, me, 'commented', v, text.slice(0, 90));
-        notify(others(me.role), 'New comment on ' + v.title, me.name + ' (' + me.role + ') commented on "' + v.title + '":\n' + (range(c.tStart, c.tEnd) ? 'At ' + range(c.tStart, c.tEnd) + ' — ' : '') + text);
+        notify(others(me.role), '💬 নতুন কমেন্ট', '🎬 ' + v.title + (range(c.tStart, c.tEnd) ? '\n⏱ ' + range(c.tStart, c.tEnd) : '') + '\n📝 ' + text + '\n👤 ' + me.name, v);
         return { msg: 'Comment added.' };
 
       case 'resolveComment':
@@ -1037,7 +1054,7 @@ var Core = (function () {
         if (v.status !== 'approved' && v.status !== 'posted') throw new Error('Only approved reels can be marked as posted.');
         v.status = 'posted'; v.postedBy = me.name; v.postedAt = now(); v.platforms = str(q.platforms); v.postLink = str(q.postLink); v.updatedAt = now();
         log(db, me, 'posted', v, v.platforms || '');
-        notify(['creator', 'supervisor'], 'Posted: ' + v.title, me.name + ' posted "' + v.title + '"' + (v.platforms ? ' on ' + v.platforms : '') + '.' + (v.postLink ? '\nLink: ' + v.postLink : ''));
+        notify(['creator', 'supervisor'], '📢 পাবলিশ হয়েছে', '🎬 ' + v.title + (v.platforms ? '\n📍 ' + v.platforms : '') + (v.postLink ? '\n🔗 ' + v.postLink : '') + '\n👤 ' + me.name, v);
         return { msg: 'Marked as posted. Nice!' };
 
       case 'undoPosted':
@@ -1827,7 +1844,7 @@ const GUIDE = {
     <li><b>Extensions → Apps Script</b>। যা কোড আছে মুছে দিন, তারপর <b>Backend code</b> ট্যাবের কোড পেস্ট করে 💾 Save।</li>
     <li>⚙️ <b>Project Settings → Time zone</b> → <code>(GMT+06:00) Dhaka</code>।</li>
     <li>ফাংশন লিস্ট থেকে <code>setup</code> বেছে <b>Run</b> চাপুন। পারমিশন চাইলে: Review permissions → আপনার অ্যাকাউন্ট → Advanced → Go to project → Allow।</li>
-    <li>Sheet-এ <b>Videos, Comments, Activity, Users</b> শিট তৈরি হবে। <b>Users</b> শিটে প্রত্যেকের Name, Role, PIN (৬ সংখ্যা), Email দিন। নমুনা PIN অবশ্যই বদলাবেন।</li>
+    <li>Sheet-এ <b>Videos, Comments, Activity, Users</b> শিট তৈরি হবে। <b>Users</b> শিটে প্রত্যেকের Name, Role, PIN (৬ সংখ্যা) দিন। নমুনা PIN অবশ্যই বদলাবেন। (Telegram chat ID পরে ধাপ ৪-এ।)</li>
   </ol>
   <h5>ধাপ ২ — Web App চালু করা</h5>
   <ol>
@@ -1840,12 +1857,28 @@ const GUIDE = {
     <li>Repository-তে <code>index.html</code> রাখুন (GitHub Desktop → Commit → Push)।</li>
     <li><b>Settings → Pages</b> → Deploy from a branch → <code>main</code> / root → Save। লিংক পাবেন: <code>https://ইউজারনেম.github.io/repo-নাম/</code></li>
   </ol>
-  <h5>ধাপ ৪ — Telegram (নোটিফিকেশন + অটো-ইমপোর্ট, ঐচ্ছিক)</h5>
+  <h5>ধাপ ৪ — Telegram নোটিফিকেশন</h5>
+  <p>সব নোটিফিকেশন আসবে শুধু Telegram-এ, ইমেইলে কিছু যাবে না।</p>
   <ol>
-    <li>Telegram-এ <code>@BotFather</code> → <code>/newbot</code> → যে token দেয় সেটা Apps Script → ⚙️ <b>Script properties</b>-এ <code>TELEGRAM_BOT_TOKEN</code> নামে রাখুন।</li>
-    <li><b>ফোনে নোটিফিকেশন:</b> প্রত্যেকে বটকে একবার “hi” লিখবেন। তারপর <code>@userinfobot</code> থেকে নিজের ID নিয়ে Users শিটের <b>Telegram chat ID</b> কলামে দেবেন।</li>
-    <li><b>অটো-ইমপোর্ট (লিংক কপিও করতে হবে না):</b> বটকে আপনার চ্যানেলের <b>Admin</b> বানান, তারপর Apps Script-এ <code>setupTelegramAutoImport</code> একবার Run করুন। এরপর চ্যানেলে ভিডিও পোস্ট করলে ৫ মিনিটের মধ্যে Sheet-এ নতুন লাইন হয়ে যাবে (সাথে সাথে চাইলে সাইটে <b>Sync now</b>)। ভিডিওর ক্যাপশনের <b>প্রথম লাইন হবে টাইটেল</b>, বাকিটা Caption।</li>
-    <li><code>SITE_URL</code> প্রপার্টিতে আপনার সাইটের লিংক দিলে নোটিফিকেশনে লিংকটাও যাবে।</li>
+    <li>Telegram-এ <code>@BotFather</code> খুলে লিখুন <code>/newbot</code> → বটের নাম দিন (যেমন <code>TRSP Reels Bot</code>)। যে <b>token</b> দেবে সেটা কপি করুন।</li>
+    <li>Apps Script → ⚙️ <b>Project Settings → Script properties → Add script property</b>: নাম <code>TELEGRAM_BOT_TOKEN</code>, মান ওই token।</li>
+    <li>একই জায়গায় <code>SITE_URL</code> = আপনার GitHub Pages লিংক। তাহলে প্রতিটা নোটিফিকেশনে <b>“🔎 সাইটে খুলুন”</b> বাটন থাকবে, চাপলে সরাসরি ওই রিলটা খুলবে।</li>
+    <li><b>প্রত্যেকের নিজের ফোনে:</b> প্রত্যেকে আপনার বট খুঁজে <b>Start</b> চাপবেন। তারপর <code>@userinfobot</code>-এ গিয়ে Start দিলে একটা <b>Id</b> নম্বর দেখাবে। সেটা Users শিটের <b>Telegram chat ID</b> কলামে বসান।</li>
+    <li><b>অথবা পুরো টিমের একটা গ্রুপে:</b> একটা Telegram গ্রুপ বানিয়ে বটকে সেখানে যোগ করুন। গ্রুপে <code>@userinfobot</code>-কেও একবার যোগ করলে গ্রুপের ID দেখাবে (মাইনাস দিয়ে শুরু, যেমন <code>-1001234567890</code>)। সেটা Script property <code>TELEGRAM_GROUP_ID</code>-তে রাখুন, তারপর <code>@userinfobot</code>-কে গ্রুপ থেকে সরিয়ে দিন। তখন সব আপডেট গ্রুপে যাবে।</li>
+    <li>ঠিক আছে কিনা দেখতে Apps Script-এ <code>testTelegram</code> বেছে <b>Run</b> চাপুন। সবার কাছে একটা টেস্ট মেসেজ যাবে।</li>
+  </ol>
+  <div class="tip"><b>কে কোন মেসেজ পাবেন:</b><br>
+  🆕 নতুন রিল / 🔁 সংশোধিত রিল → Supervisor<br>
+  ✏️ কারেকশন লাগবে (কী আর কোন সময়ে) → Creator<br>
+  ✅ অ্যাপ্রুভ হয়েছে, পোস্টের জন্য রেডি → Poster ও Creator<br>
+  📢 পাবলিশ হয়েছে (কোথায়, লিংকসহ) → Creator ও Supervisor<br>
+  💬 কমেন্ট → বাকি দুজন<br>
+  কেউ মেসেজ না চাইলে Users শিটের <b>Notify</b> কলামে <code>no</code> লিখুন। গ্রুপ সেট করা থাকলে গ্রুপে সব মেসেজ যায়।</div>
+  <h5>ধাপ ৫ — চ্যানেল থেকে অটো-ইমপোর্ট (ঐচ্ছিক)</h5>
+  <ol>
+    <li>একই বটকে আপনার ভিডিওর চ্যানেলে <b>Admin</b> বানান।</li>
+    <li>Apps Script-এ <code>setupTelegramAutoImport</code> একবার Run করুন।</li>
+    <li>এরপর চ্যানেলে ভিডিও পোস্ট করলে ৫ মিনিটের মধ্যে Sheet-এ নতুন লাইন হবে (সাথে সাথে চাইলে সাইটে <b>Sync now</b>)। ক্যাপশনের <b>প্রথম লাইন হবে টাইটেল</b>, বাকিটা Caption।</li>
   </ol>
   <h5>⚡ গতি নিয়ে</h5>
   <ul>
