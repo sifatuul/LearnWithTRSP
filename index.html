@@ -89,7 +89,8 @@ label.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margi
 .top-in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;border-radius:20px}
 .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
 .brand img{width:40px;height:40px;border-radius:11px;background:#fff;padding:3px;object-fit:contain;flex:none}
-.brand b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand>div{min-width:0}
+.brand b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand small{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);font-size:13px;font-weight:600}
 .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
@@ -266,6 +267,55 @@ pre.code{background:#0d1117;color:#d6deeb;border-radius:14px;padding:14px;font-s
 .tgmark svg{width:13px;height:13px;margin-left:-1px}
 .player-inner iframe.tgframe{background:#fff;object-fit:initial}
 .player-msg a.btn{color:#fff}
+.viewschip{position:absolute;bottom:72px;right:10px;color:#fff;background:rgba(139,92,246,.9)}
+.viewschip svg{width:11px;height:11px}
+.salary-btn{padding:8px 14px}
+.salary{max-width:980px}
+.sal-top{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:14px}
+.sal-top .f{display:flex;flex-direction:column;gap:5px}
+.sal-top .f label{font-size:12px;font-weight:600;color:var(--ink2)}
+.sal-top input{width:150px}
+.sal-top input[type=month]{width:190px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.tile{padding:14px;border-radius:16px;background:rgba(120,125,140,.08);border:1px solid var(--line)}
+.tile .n{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.tile .t{font-size:12px;color:var(--ink2);font-weight:600;margin-top:2px}
+.tile.total{background:linear-gradient(135deg,rgba(16,185,129,.16),rgba(52,211,153,.08));border-color:rgba(16,185,129,.35)}
+.stbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.stbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);font-weight:700;padding:8px 8px;border-bottom:1px solid var(--line)}
+.stbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.stbl td.num,.stbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.stbl td.bn{font-family:var(--bn)}
+.stbl tr.click{cursor:pointer}
+.stbl tr.click:hover td{background:rgba(120,125,140,.07)}
+.tblwrap{overflow-x:auto}
+.sal-note{font-size:12.5px;color:var(--ink2);margin-top:10px;display:flex;gap:6px;align-items:flex-start}
+.sal-note svg{width:15px;height:15px;flex:none;margin-top:2px}
+@media (max-width:700px){.tiles{grid-template-columns:repeat(2,1fr)}.sal-top input{width:120px}}
+.vsrc .seg button svg{width:15px;height:15px}
+.up-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+details.tut{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+details.tut summary{cursor:pointer;font-weight:700;font-size:13.5px;display:flex;gap:6px;align-items:center;color:var(--ink)}
+details.tut summary svg{width:16px;height:16px;color:var(--brand)}
+details.tut .gbody{margin-top:8px}
+.salcard{position:relative;width:100%;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:18px 22px;margin-bottom:18px;border:0;border-radius:24px;cursor:pointer;text-align:left;color:#fff;font:inherit;
+  background:linear-gradient(115deg,#0ea371 0%,#10b981 30%,#0ea5e9 70%,#6366f1 100%);background-size:180% 180%;animation:salbg 8s ease infinite;
+  box-shadow:0 16px 40px -14px rgba(14,165,233,.65),0 2px 0 rgba(255,255,255,.25) inset;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.salcard::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 90% 110%,rgba(255,255,255,.18),transparent 45%);pointer-events:none}
+.salcard:hover{transform:translateY(-2px);box-shadow:0 22px 50px -14px rgba(14,165,233,.8)}
+.salcard:active{transform:scale(.99)}
+@keyframes salbg{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.salcard .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);flex:none;position:relative}
+.salcard .ic svg{width:26px;height:26px}
+.salcard .txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:180px;position:relative}
+.salcard .txt b{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.salcard .txt small{font-size:13px;opacity:.9;font-weight:500}
+.salcard .cta{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;background:#fff;color:#0b7a57;font-weight:800;font-size:15px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35);position:relative;transition:gap .2s}
+.salcard:hover .cta{gap:12px}
+.salcard .cta svg{width:18px;height:18px}
+.salcard .warnline{flex-basis:100%;display:flex;gap:7px;align-items:center;font-size:13px;font-weight:700;background:rgba(0,0,0,.18);padding:7px 12px;border-radius:12px;position:relative}
+.salcard .warnline svg{width:16px;height:16px}
+@media (max-width:560px){.salcard .cta{width:100%;justify-content:center}}
 /* toast */
 #toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{padding:11px 18px;border-radius:14px;background:rgba(20,22,30,.9);color:#fff;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:pop .3s;display:flex;gap:8px;align-items:center;backdrop-filter:blur(10px)}
@@ -308,7 +358,7 @@ pre.code{background:#0d1117;color:#d6deeb;border-radius:14px;padding:14px;font-s
 <script type="text/plain" id="gs-code">/* ===== Shared review logic (used by the Apps Script backend AND the site, so changes show instantly) ===== */
 var Core = (function () {
   var STATUSES = ['pending', 'changes', 'approved', 'posted'];
-  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'preview', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
+  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'preview', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink', 'creator', 'firstApprovedAt', 'views', 'viewsAt', 'fbId'];
   var COMMENT_COLS = ['id', 'videoId', 'version', 'author', 'role', 'type', 'text', 'tStart', 'tEnd', 'resolved', 'resolvedBy', 'createdAt'];
   var ACTIVITY_COLS = ['id', 'time', 'actor', 'role', 'action', 'videoId', 'title', 'detail'];
   var USER_COLS = ['name', 'role', 'pin', 'telegram', 'notify'];
@@ -385,7 +435,7 @@ var Core = (function () {
         v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         if (info) { v.fileName = info.name; v.fileSize = String(info.size); v.fileUpdated = info.updated; }
         v.version = '1'; v.status = 'pending'; v.caption = str(q.caption); v.notes = str(q.notes);
-        v.createdBy = me.name; v.createdAt = now(); v.updatedAt = now();
+        v.createdBy = me.name; v.creator = me.name; v.createdAt = now(); v.updatedAt = now();
         db.videos.push(v);
         log(db, me, 'submitted', v, '');
         notify(['supervisor'], '🆕 নতুন রিল রিভিউর জন্য', '🎬 ' + v.title + '\n📅 ' + v.date + '\n👤 ' + me.name + (v.notes ? '\n📝 ' + v.notes : ''), v);
@@ -394,7 +444,7 @@ var Core = (function () {
       case 'updateVideo':
         need(me, ['creator', 'supervisor']);
         v = findV(db, q.id);
-        ['title', 'series', 'caption', 'notes', 'date', 'preview'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
+        ['title', 'series', 'caption', 'notes', 'date', 'preview', 'creator'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
         if (!v.title) v.title = 'Untitled reel';
         v.updatedAt = now();
         log(db, me, 'edited', v, 'details updated');
@@ -418,6 +468,7 @@ var Core = (function () {
         need(me, ['supervisor']);
         v = findV(db, q.id);
         v.status = 'approved'; v.approvedBy = me.name; v.approvedAt = now(); v.updatedAt = now();
+        if (!v.firstApprovedAt) v.firstApprovedAt = v.approvedAt;          // paid once: the month of the first approval
         db.comments.forEach(function (x) { if (x.videoId === v.id && x.type === 'correction' && !x.resolved) { x.resolved = 'yes'; x.resolvedBy = me.name; } });
         if (str(q.text)) addComment(db, me, v, 'approval', str(q.text), '', '', q);
         log(db, me, 'approved', v, 'v' + v.version);
@@ -456,10 +507,30 @@ var Core = (function () {
         need(me, ['poster', 'supervisor']);
         v = findV(db, q.id);
         if (v.status !== 'approved' && v.status !== 'posted') throw new Error('Only approved reels can be marked as posted.');
+        if (!isFbLink(q.postLink)) throw new Error('The Facebook reel link is required (e.g. https://www.facebook.com/reel/123…).');
         v.status = 'posted'; v.postedBy = me.name; v.postedAt = now(); v.platforms = str(q.platforms); v.postLink = str(q.postLink); v.updatedAt = now();
+        if (v.fbId && fbIdFrom(v.postLink) !== v.fbId) v.fbId = '';
+        if (!v.fbId) v.fbId = fbIdFrom(v.postLink);
+        if (env.onPosted) env.onPosted(db, v);
         log(db, me, 'posted', v, v.platforms || '');
         notify(['creator', 'supervisor'], '📢 পাবলিশ হয়েছে', '🎬 ' + v.title + (v.platforms ? '\n📍 ' + v.platforms : '') + (v.postLink ? '\n🔗 ' + v.postLink : '') + '\n👤 ' + me.name, v);
         return { msg: 'Marked as posted. Nice!' };
+
+      case 'setViews':
+        need(me, ['poster', 'supervisor']);
+        v = findV(db, q.id);
+        n = Math.round(Number(bnDigits(String(q.views == null ? '' : q.views)).replace(/[,\s]/g, '')));
+        if (!isFinite(n) || n < 0 || String(q.views).trim() === '') throw new Error('Type the total views as a number, e.g. 12500.');
+        v.views = String(n); v.viewsAt = now();
+        if (db.views) db.views.push({ id: uid('w'), time: v.viewsAt, videoId: v.id, title: v.title, views: String(n), source: 'manual · ' + me.name });
+        log(db, me, 'updated views', v, n.toLocaleString('en-US') + ' views');
+        return { msg: 'Views saved.' };
+
+      case 'setRates':
+        need(me, ['supervisor']);
+        if (!env.setRates) return { msg: 'Rates saved.' };
+        env.setRates(q);
+        return { msg: 'Rates saved.' };
 
       case 'undoPosted':
         need(me, ['poster', 'supervisor']);
@@ -501,6 +572,55 @@ var Core = (function () {
     if (r === 'poster' || r === 'socialmediamanager' || r === 'smm' || r === 'manager') return 'poster';
     return '';
   }
+  function isFbLink(u) { return /^(https?:\/\/)?([a-z0-9-]+\.)*(facebook\.com|fb\.watch|fb\.com)\/\S+/i.test(str(u)); }
+  function fbIdFrom(u) {
+    u = str(u);
+    var m = u.match(/\/reels?\/(\d{6,})/) || u.match(/\/videos\/(?:[^\/?#]+\/)?(\d{6,})/) || u.match(/[?&](?:v|video_id)=(\d{6,})/);
+    return m ? m[1] : '';
+  }
+  /* Salary report for one month ("YYYY-MM").
+     snaps = view snapshots {videoId, time, views}; monthOf(iso) gives the "YYYY-MM" a time belongs to.
+     A reel's views in a month = its last count up to the end of that month − its last count before the month. */
+  function salary(o) {
+    var M = o.month, rates = o.rates || {}, rv = Number(rates.perVideo) || 0, rk = Number(rates.per1k) || 0;
+    var who = function (v) { return str(v.creator) || o.defaultCreator || 'Unassigned'; };
+    var byV = {};
+    (o.snaps || []).forEach(function (s) { (byV[s.videoId] = byV[s.videoId] || []).push(s); });
+    Object.keys(byV).forEach(function (k) { byV[k].sort(function (a, b) { return a.time < b.time ? -1 : 1; }); });
+    var people = {};
+    var P = function (n) { return people[n] = people[n] || { name: n, approved: [], views: [], approvedCount: 0, monthViews: 0, allReels: 0 }; };
+    o.videos.forEach(function (v) {
+      var name = who(v);
+      if (o.only && name !== o.only) return;
+      var fa = v.firstApprovedAt || v.approvedAt;
+      if (fa && o.monthOf(fa) === M) P(name).approved.push({ id: v.id, title: v.title, date: v.date, approvedAt: fa, version: v.version });
+      var list = byV[v.id] || [];
+      if (v.status !== 'posted' && !list.length) return;
+      if (v.postedAt && o.monthOf(v.postedAt) > M) return;
+      var start = 0, end = null, last = null;
+      list.forEach(function (s) {
+        var ym = o.monthOf(s.time), n = Number(s.views) || 0;
+        if (ym < M) start = n;
+        if (ym <= M) { end = n; last = s.time; }
+      });
+      if (end === null) end = start;
+      var delta = Math.max(0, end - start);
+      var p = P(name); p.allReels++;
+      p.views.push({ id: v.id, title: v.title, postedAt: v.postedAt, postLink: v.postLink, start: start, end: end, delta: delta, lastAt: last || '' });
+      p.monthViews += delta;
+    });
+    var out = Object.keys(people).sort().map(function (k) {
+      var p = people[k];
+      p.approvedCount = p.approved.length;
+      p.videoPay = p.approvedCount * rv;
+      p.viewPay = Math.round(p.monthViews / 1000 * rk * 100) / 100;
+      p.total = Math.round((p.videoPay + p.viewPay) * 100) / 100;
+      p.approved.sort(function (a, b) { return a.approvedAt < b.approvedAt ? -1 : 1; });
+      p.views.sort(function (a, b) { return b.delta - a.delta; });
+      return p;
+    });
+    return { month: M, rates: { perVideo: rv, per1k: rk }, people: out };
+  }
   function authUser(users, pin, wantRole) {
     pin = str(pin);
     if (!pin) return null;
@@ -518,7 +638,7 @@ var Core = (function () {
 
   return {
     STATUSES: STATUSES, VIDEO_COLS: VIDEO_COLS, COMMENT_COLS: COMMENT_COLS, ACTIVITY_COLS: ACTIVITY_COLS, USER_COLS: USER_COLS,
-    mutate: mutate, authUser: authUser, roleKey: roleKey, findDriveLink: findDriveLink, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
+    mutate: mutate, authUser: authUser, isFbLink: isFbLink, fbIdFrom: fbIdFrom, salary: salary, roleKey: roleKey, findDriveLink: findDriveLink, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
     stripExt: stripExt, range: range, guessTitle: guessTitle, bnDigits: bnDigits, blankVideo: blankVideo
   };
 })();
@@ -544,10 +664,13 @@ var SHEETS = {
   videos: { name: 'Videos', cols: [
     ['date', 'Date'], ['title', 'Title'], ['url', 'Video link'], ['preview', 'Preview link'], ['series', 'Series'], ['caption', 'Caption'],
     ['status', 'Status'], ['version', 'Version'], ['feedback', 'Open corrections'], ['approvedBy', 'Approved by'],
-    ['postedBy', 'Posted by'], ['platforms', 'Posted on'], ['postLink', 'Post link'], ['notes', 'Note for supervisor'],
-    ['updatedAt', 'Last update'], ['createdBy', 'Added by'],
+    ['postedBy', 'Posted by'], ['platforms', 'Posted on'], ['postLink', 'Facebook link'], ['views', 'Views (total)'], ['viewsAt', 'Views updated'],
+    ['creator', 'Creator'], ['notes', 'Note for supervisor'], ['updatedAt', 'Last update'], ['createdBy', 'Added by'],
     ['id', 'id'], ['source', 'source'], ['fileId', 'fileId'], ['fileName', 'fileName'], ['fileSize', 'fileSize'],
-    ['fileUpdated', 'fileUpdated'], ['createdAt', 'createdAt'], ['approvedAt', 'approvedAt'], ['postedAt', 'postedAt']] },
+    ['fileUpdated', 'fileUpdated'], ['createdAt', 'createdAt'], ['approvedAt', 'approvedAt'], ['postedAt', 'postedAt'],
+    ['firstApprovedAt', 'firstApprovedAt'], ['fbId', 'fbId']] },
+  views: { name: 'Views', cols: [
+    ['time', 'Time'], ['title', 'Reel'], ['views', 'Views (total)'], ['source', 'Source'], ['id', 'id'], ['videoId', 'videoId']] },
   comments: { name: 'Comments', cols: [
     ['createdAt', 'Time'], ['reel', 'Reel'], ['author', 'By'], ['role', 'Role'], ['type', 'Type'], ['at', 'Time in video'],
     ['text', 'Comment'], ['resolved', 'Fixed'], ['resolvedBy', 'Fixed by'], ['version', 'Version'],
@@ -591,8 +714,9 @@ function setup() {
   var first = ss.getSheetByName('Sheet1');
   if (first && first.getLastRow() === 0) { try { ss.deleteSheet(first); } catch (e) {} }
   ss.setActiveSheet(v);
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (/^(syncDrive|autoSync)$/.test(t.getHandlerFunction())) ScriptApp.deleteTrigger(t); });
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (/^(syncDrive|autoSync|trackViews)$/.test(t.getHandlerFunction())) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('autoSync').timeBased().everyMinutes(5).create();
+  ScriptApp.newTrigger('trackViews').timeBased().everyDays(1).atHour(0).create();   // views: every 3 days + on the 1st of each month
   bump_();
   Logger.log('Setup done. Change the PINs in the Users sheet, then Deploy → Web app.');
 }
@@ -650,6 +774,25 @@ function handle_(req) {
   if (!me) { cache.put('pinFails', String(fails + 1), 600); throw new Error('Wrong PIN'); }
 
   var days = Math.min(Math.max(Number(req.days) || 45, 7), 3650);
+  if (req.action === 'salary') return salaryView_(me, req);
+  if (req.action === 'setViewsMode') {
+    if (me.role !== 'supervisor') throw new Error('Only the supervisor can do this.');
+    PropertiesService.getScriptProperties().setProperty('VIEWS_MODE', req.mode === 'auto' ? 'auto' : 'upload');
+    var mv = salaryView_(me, req); mv.msg = req.mode === 'auto' ? 'Automatic view tracking selected.' : 'Monthly file upload selected.'; return mv;
+  }
+  if (req.action === 'importViews') {
+    if (me.role !== 'supervisor') throw new Error('Only the supervisor can upload views.');
+    var lk = LockService.getScriptLock(); lk.waitLock(25000);
+    var n;
+    try { var idb = loadDb_(true); n = importViews_(idb, req); saveDb_(idb); appendViews_(idb.views); bump_(); }
+    finally { lk.releaseLock(); }
+    var iv = salaryView_(me, req); iv.msg = 'Views saved for ' + n + ' reel(s).'; return iv;
+  }
+  if (req.action === 'syncViews') {
+    if (me.role !== 'supervisor') throw new Error('Only the supervisor can do this.');
+    var r = trackViews(true);
+    var sv = salaryView_(me, req); sv.msg = r.msg; return sv;
+  }
   if (req.action === 'login' || req.action === 'list') {
     var key = 'st:' + rev_() + ':' + days, s = cacheGet_(key);
     if (!s) {
@@ -665,7 +808,7 @@ function handle_(req) {
   try {
     var db2 = loadDb_(true);
     var res = Core.mutate(db2, me, req.action, req, ENV_) || {};
-    saveDb_(db2); bump_();
+    saveDb_(db2); appendViews_(db2.views); bump_();
     var st = view_(db2, days); st.ok = true; st.user = me; st.msg = res.msg || '';
     cachePut_('st:' + rev_() + ':' + days, JSON.stringify(view_(db2, days)));
     return st;
@@ -694,6 +837,8 @@ function view_(db, days) {
     activity: db.activity.slice(-200).map(clean_),
     hidden: hidden, days: days, rev: rev_(),
     driveSync: !!(prop_('TG_IMPORT') && prop_('TELEGRAM_BOT_TOKEN')),
+    creators: users_().filter(function (u) { return Core.roleKey(u.role) === 'creator'; }).map(function (u) { return u.name; }),
+    fbTracking: !!prop_('FB_PAGE_TOKEN'),
     serverTime: new Date().toISOString()
   };
 }
@@ -759,7 +904,7 @@ var META_ = {};
 function loadDb_(locked) {
   var t = { videos: readTable_('videos'), comments: readTable_('comments'), activity: readTable_('activity') };
   META_ = t;
-  var db = { videos: t.videos.rows, comments: t.comments.rows, activity: t.activity.rows };
+  var db = { videos: t.videos.rows, comments: t.comments.rows, activity: t.activity.rows, views: [] };
   var fresh = db.videos.filter(function (v) { return !v.id; });
   if (fresh.length) {                       // new rows typed in the sheet → give them an id + status
     var lock = null;
@@ -780,7 +925,7 @@ function prepNew_(db) {
     v.date = v.date || Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
     v.status = v.status || 'pending'; v.version = v.version || '1';
     if (!v.preview && Core.findDriveLink(v.caption)) { v.preview = Core.findDriveLink(v.caption); v.caption = stripLink_(v.caption, v.preview); }
-    v.createdBy = v.createdBy || 'Sheet'; v.createdAt = Core.now(); v.updatedAt = Core.now();
+    v.createdBy = v.createdBy || 'Sheet'; v.creator = v.creator || defaultCreator_(); v.createdAt = Core.now(); v.updatedAt = Core.now();
     Core.log(db, sys, 'submitted', v, 'added in Google Sheet');
     titles.push(v.title || v.url);
   });
@@ -824,7 +969,19 @@ function saveDb_(db) { decorate_(db); saveTable_('videos', db.videos); saveTable
 /* ======================= environment for the shared logic ======================= */
 var ENV_ = {
   notify: function (roles, subject, body, v) { notify_(roles, subject, body, v); },
-  syncDrive: function (db) { return syncAll_(db); }
+  syncDrive: function (db) { return syncAll_(db); },
+  setRates: function (q) {
+    var num = function (x) { x = Number(String(x == null ? '' : x).replace(/[,\s৳]/g, '')); if (!isFinite(x) || x < 0) throw new Error('Rates must be numbers.'); return String(x); };
+    PropertiesService.getScriptProperties().setProperties({ RATE_PER_VIDEO: num(q.perVideo), RATE_PER_1K: num(q.per1k) });
+  },
+  onPosted: function (db, v) {           // first view count right after posting (needs FB_PAGE_TOKEN)
+    if (!prop_('FB_PAGE_TOKEN') || viewsMode_() !== 'auto') return;
+    try {
+      if (!v.fbId) v.fbId = resolveFbId_(v.postLink);
+      var n = v.fbId ? fbViews_(v.fbId) : null;
+      if (n != null) { v.views = String(n); v.viewsAt = Core.now(); db.views.push({ id: Core.uid('w'), time: v.viewsAt, videoId: v.id, title: v.title, views: String(n), source: 'facebook' }); }
+    } catch (e) {}
+  }
 };
 
 /* ======================= notifications: Telegram only =======================
@@ -915,7 +1072,7 @@ function syncTelegram_(db) {
     v.id = Core.uid('v'); v.date = Utilities.formatDate(new Date(p.date * 1000), tz, 'yyyy-MM-dd');
     v.title = lines[0].trim() || Core.stripExt(media.file_name || '') || 'Untitled reel';
     v.caption = lines.slice(1).join('\n').trim(); v.source = 'telegram'; v.url = link; v.preview = drive;
-    v.version = '1'; v.status = 'pending'; v.createdBy = 'Telegram'; v.createdAt = Core.now(); v.updatedAt = Core.now();
+    v.version = '1'; v.status = 'pending'; v.createdBy = 'Telegram'; v.creator = defaultCreator_(); v.createdAt = Core.now(); v.updatedAt = Core.now();
     db.videos.push(v); have[link] = 1;
     Core.log(db, { name: 'Telegram', role: 'system' }, 'submitted', v, 'imported from the Telegram channel');
     added.push(v.title);
@@ -942,6 +1099,151 @@ function stripLink_(text, link) {
     return rest.length <= 20 ? null : line.replace(link, '').trim();     // a line that was only "label + link" goes away
   }).filter(function (l) { return l !== null; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
+
+/* ======================= salary: rates, view tracking, monthly report ======================= */
+function defaultCreator_() {
+  var c = users_().filter(function (u) { return Core.roleKey(u.role) === 'creator'; });
+  return c.length === 1 ? c[0].name : '';
+}
+function rates_() { return { perVideo: Number(prop_('RATE_PER_VIDEO') || 0), per1k: Number(prop_('RATE_PER_1K') || 0) }; }
+/* Which month a time belongs to (Dhaka time). Counts taken in the first 2 hours of the 1st still close the month before. */
+function monthOf_(iso) {
+  var t = Date.parse(iso); if (!t) return '';
+  return Utilities.formatDate(new Date(t - 2 * 36e5), Session.getScriptTimeZone(), 'yyyy-MM');
+}
+function appendViews_(rows) {
+  if (!rows || !rows.length) return;
+  var sh = sheetOf_('views'), idx = ensureHeaders_(sh, SHEETS.views), width = sh.getLastColumn();
+  var data = rows.map(function (o) { var r = []; for (var i = 0; i < width; i++) r.push(''); SHEETS.views.cols.forEach(function (c) { r[idx[c[0]] - 1] = String(o[c[0]] == null ? '' : o[c[0]]); }); return r; });
+  sh.getRange(sh.getLastRow() + 1, 1, data.length, width).setNumberFormat('@').setValues(data);
+}
+function salaryView_(me, req) {
+  if (me.role === 'poster') throw new Error('Salary is visible to the creator and the supervisor only.');
+  var month = /^\d{4}-\d{2}$/.test(String(req.month || '')) ? req.month : Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM');
+  var videos = readTable_('videos').rows.filter(function (v) { return v.id; });
+  var snaps = readTable_('views').rows;
+  var rep = Core.salary({ videos: videos, snaps: snaps, month: month, monthOf: monthOf_, defaultCreator: defaultCreator_(), rates: rates_(), only: me.role === 'creator' ? me.name : '' });
+  rep.ok = true; rep.user = me; rep.fbTracking = !!prop_('FB_PAGE_TOKEN') && viewsMode_() === 'auto';
+  rep.mode = viewsMode_(); rep.hasToken = !!prop_('FB_PAGE_TOKEN');
+  var up = {}; snaps.forEach(function (x) { if (/^upload/.test(x.source)) up[monthOf_(x.time)] = 1; });
+  rep.uploadedMonths = Object.keys(up).sort();
+  var fp = videos.filter(function (v) { return v.postedAt; }).map(function (v) { return v.postedAt; }).sort();
+  rep.firstPosted = fp.length ? Utilities.formatDate(new Date(fp[0]), Session.getScriptTimeZone(), 'yyyy-MM-dd') : '';
+  if (me.role === 'supervisor') rep.posted = videos.filter(function (v) { return v.status === 'posted' || v.postLink; })
+    .map(function (v) { return { id: v.id, title: v.title, postLink: v.postLink, fbId: v.fbId || Core.fbIdFrom(v.postLink), postedAt: v.postedAt, views: v.views }; });
+  rep.lastRun = prop_('LAST_VIEWS_RUN'); rep.lastError = prop_('LAST_VIEWS_ERROR');
+  rep.creators = users_().filter(function (u) { return Core.roleKey(u.role) === 'creator'; }).map(function (u) { return u.name; });
+  return rep;
+}
+
+/* Runs every night (trigger made by setup): fetches views from Facebook every 3 days and on the 1st of each month. */
+function trackViews(force) {
+  force = force === true;
+  var token = prop_('FB_PAGE_TOKEN'), props = PropertiesService.getScriptProperties();
+  if (viewsMode_() !== 'auto') return { msg: 'Automatic view tracking is switched off (monthly file upload is selected).' };
+  if (!token) return { msg: 'Automatic view tracking needs FB_PAGE_TOKEN in Script properties.' };
+  var last = Number(prop_('LAST_VIEWS_RUN_MS') || 0), now = new Date();
+  var first = Utilities.formatDate(now, Session.getScriptTimeZone(), 'd') === '1';
+  if (!force && !first && Date.now() - last < 3 * 864e5 - 2 * 36e5) return { msg: 'Not due yet.' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { msg: 'Busy, try again in a minute.' };
+  try {
+    var db = loadDb_(true), ok = 0, fail = 0, errs = [];
+    db.videos.forEach(function (v) {
+      if (v.status !== 'posted' || !Core.isFbLink(v.postLink)) return;
+      try {
+        if (!v.fbId) v.fbId = resolveFbId_(v.postLink);
+        if (!v.fbId) { fail++; errs.push(v.title + ': video id not found in link'); return; }
+        var n = fbViews_(v.fbId);
+        if (n == null) { fail++; errs.push(v.title + ': no view count returned'); return; }
+        v.views = String(n); v.viewsAt = Core.now(); ok++;
+        db.views.push({ id: Core.uid('w'), time: v.viewsAt, videoId: v.id, title: v.title, views: String(n), source: 'facebook' });
+      } catch (e) { fail++; errs.push(v.title + ': ' + e.message); }
+    });
+    saveDb_(db); appendViews_(db.views); bump_();
+    props.setProperties({ LAST_VIEWS_RUN_MS: String(Date.now()), LAST_VIEWS_RUN: Core.now(), LAST_VIEWS_ERROR: errs.slice(0, 5).join(' | ') });
+    if (first) compactViews_();
+    return { msg: 'Views updated: ' + ok + ' reel(s)' + (fail ? ', ' + fail + ' failed' : '') + '.' };
+  } finally { lock.releaseLock(); }
+}
+/* Facebook video id from a reel link; short links (fb.watch, /share/…) are followed to the full link. */
+function resolveFbId_(link) {
+  var id = Core.fbIdFrom(link), url = String(link || '');
+  for (var i = 0; i < 4 && !id && url; i++) {
+    if (!/^https?:/.test(url)) url = 'https://' + url;
+    var r = UrlFetchApp.fetch(url, { followRedirects: false, muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } });
+    var h = r.getHeaders(), loc = h.Location || h.location || '';
+    if (!loc) break;
+    url = loc; id = Core.fbIdFrom(url);
+  }
+  return id;
+}
+/* Total views of one Facebook video/reel through the Graph API (page token). Tries a few metrics; the first number wins.
+   Set FB_VIEW_METRIC in Script properties to force one metric. */
+function fbViews_(id) {
+  var token = prop_('FB_PAGE_TOKEN'), ver = prop_('FB_GRAPH_VERSION') || 'v21.0';
+  var base = 'https://graph.facebook.com/' + ver + '/' + id;
+  var metrics = (prop_('FB_VIEW_METRIC') || 'fb_reels_total_plays,blue_reels_play_count,total_video_views').split(',');
+  var urls = metrics.map(function (m) { return base + '/video_insights?metric=' + encodeURIComponent(m.trim()) + '&access_token=' + encodeURIComponent(token); });
+  urls.push(base + '?fields=views&access_token=' + encodeURIComponent(token));
+  var lastErr = '';
+  for (var i = 0; i < urls.length; i++) {
+    var res = UrlFetchApp.fetch(urls[i], { muteHttpExceptions: true }), j = {};
+    try { j = JSON.parse(res.getContentText()); } catch (e) {}
+    if (typeof j.views === 'number') return j.views;
+    var d = j.data && j.data[0], val = d && d.values && d.values[0] && d.values[0].value;
+    if (typeof val === 'number') return val;
+    if (j.error) lastErr = j.error.message;
+  }
+  if (lastErr) throw new Error(lastErr);
+  return null;
+}
+/* Keeps the Views sheet small: older months keep only their last count per reel. */
+function compactViews_() {
+  var t = readTable_('views'), cur = monthOf_(Core.now()), keep = [], lastOf = {};
+  var prev = Utilities.formatDate(new Date(Date.now() - 32 * 864e5), Session.getScriptTimeZone(), 'yyyy-MM');
+  t.rows.forEach(function (r) {
+    var ym = monthOf_(r.time);
+    if (ym >= prev) { keep.push(r); return; }
+    var k = r.videoId + '|' + ym;
+    if (!lastOf[k] || lastOf[k].time < r.time) lastOf[k] = r;
+  });
+  var rows = Object.keys(lastOf).map(function (k) { return lastOf[k]; }).concat(keep).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+  if (rows.length === t.rows.length) return;
+  var sh = t.sh, width = sh.getLastColumn(), lr = sh.getLastRow();
+  if (lr > 1) sh.getRange(2, 1, lr - 1, width).clearContent();
+  appendViews_(rows);
+}
+
+function viewsMode_() { return prop_('VIEWS_MODE') === 'auto' ? 'auto' : 'upload'; }
+/* Monthly file upload. rows = [{videoId, views}]; kind 'total' = the file shows total views so far,
+   'month' = the file shows only that month's views (added to the count at the start of the month). */
+function importViews_(db, req) {
+  var M = String(req.month || ''), tz = Session.getScriptTimeZone();
+  if (!/^\d{4}-\d{2}$/.test(M)) throw new Error('Choose the month first.');
+  var nowYm = Utilities.formatDate(new Date(), tz, 'yyyy-MM');
+  if (M > nowYm) throw new Error('That month has not started yet.');
+  var y = Number(M.slice(0, 4)), m = Number(M.slice(5, 7));
+  // the last evening of the month (23:00 Dhaka time), or "now" for the running month
+  var time = M === nowYm ? Core.now() : new Date(Date.UTC(y, m, 1) - 7 * 36e5).toISOString();
+  var rows = req.rows || [], byId = {}, start = {};
+  db.videos.forEach(function (v) { byId[v.id] = v; });
+  if (req.kind === 'month') readTable_('views').rows.sort(function (a, b) { return a.time < b.time ? -1 : 1; })
+    .forEach(function (x) { if (monthOf_(x.time) < M) start[x.videoId] = Number(x.views) || 0; });
+  var n = 0;
+  rows.forEach(function (r) {
+    var v = byId[r.videoId], val = Math.round(Number(String(r.views).replace(/[,\s]/g, '')));
+    if (!v || !isFinite(val) || val < 0) return;
+    var total = req.kind === 'month' ? (start[v.id] || 0) + val : val;
+    db.views.push({ id: Core.uid('w'), time: time, videoId: v.id, title: v.title, views: String(total), source: 'upload ' + M });
+    if (!v.viewsAt || v.viewsAt <= time) { v.views = String(total); v.viewsAt = time; }
+    n++;
+  });
+  if (!n) throw new Error('No rows matched a reel. Nothing was saved.');
+  Core.log(db, { name: 'Supervisor', role: 'supervisor' }, 'uploaded views', null, M + ': ' + n + ' reel(s)');
+  return n;
+}
+
 </script>
 
 <script>
@@ -961,7 +1263,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALsAAADACAYAAABcdRJo
 /* ===== Shared review logic (used by the Apps Script backend AND the site, so changes show instantly) ===== */
 var Core = (function () {
   var STATUSES = ['pending', 'changes', 'approved', 'posted'];
-  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'preview', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink'];
+  var VIDEO_COLS = ['id', 'date', 'title', 'series', 'source', 'fileId', 'url', 'preview', 'fileName', 'fileSize', 'fileUpdated', 'version', 'status', 'caption', 'notes', 'createdBy', 'createdAt', 'updatedAt', 'approvedBy', 'approvedAt', 'postedBy', 'postedAt', 'platforms', 'postLink', 'creator', 'firstApprovedAt', 'views', 'viewsAt', 'fbId'];
   var COMMENT_COLS = ['id', 'videoId', 'version', 'author', 'role', 'type', 'text', 'tStart', 'tEnd', 'resolved', 'resolvedBy', 'createdAt'];
   var ACTIVITY_COLS = ['id', 'time', 'actor', 'role', 'action', 'videoId', 'title', 'detail'];
   var USER_COLS = ['name', 'role', 'pin', 'telegram', 'notify'];
@@ -1038,7 +1340,7 @@ var Core = (function () {
         v.series = str(q.series); v.source = src.source; v.fileId = src.fileId; v.url = src.url; v.preview = str(q.preview);
         if (info) { v.fileName = info.name; v.fileSize = String(info.size); v.fileUpdated = info.updated; }
         v.version = '1'; v.status = 'pending'; v.caption = str(q.caption); v.notes = str(q.notes);
-        v.createdBy = me.name; v.createdAt = now(); v.updatedAt = now();
+        v.createdBy = me.name; v.creator = me.name; v.createdAt = now(); v.updatedAt = now();
         db.videos.push(v);
         log(db, me, 'submitted', v, '');
         notify(['supervisor'], '🆕 নতুন রিল রিভিউর জন্য', '🎬 ' + v.title + '\n📅 ' + v.date + '\n👤 ' + me.name + (v.notes ? '\n📝 ' + v.notes : ''), v);
@@ -1047,7 +1349,7 @@ var Core = (function () {
       case 'updateVideo':
         need(me, ['creator', 'supervisor']);
         v = findV(db, q.id);
-        ['title', 'series', 'caption', 'notes', 'date', 'preview'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
+        ['title', 'series', 'caption', 'notes', 'date', 'preview', 'creator'].forEach(function (k) { if (q[k] != null) v[k] = str(q[k]); });
         if (!v.title) v.title = 'Untitled reel';
         v.updatedAt = now();
         log(db, me, 'edited', v, 'details updated');
@@ -1071,6 +1373,7 @@ var Core = (function () {
         need(me, ['supervisor']);
         v = findV(db, q.id);
         v.status = 'approved'; v.approvedBy = me.name; v.approvedAt = now(); v.updatedAt = now();
+        if (!v.firstApprovedAt) v.firstApprovedAt = v.approvedAt;          // paid once: the month of the first approval
         db.comments.forEach(function (x) { if (x.videoId === v.id && x.type === 'correction' && !x.resolved) { x.resolved = 'yes'; x.resolvedBy = me.name; } });
         if (str(q.text)) addComment(db, me, v, 'approval', str(q.text), '', '', q);
         log(db, me, 'approved', v, 'v' + v.version);
@@ -1109,10 +1412,30 @@ var Core = (function () {
         need(me, ['poster', 'supervisor']);
         v = findV(db, q.id);
         if (v.status !== 'approved' && v.status !== 'posted') throw new Error('Only approved reels can be marked as posted.');
+        if (!isFbLink(q.postLink)) throw new Error('The Facebook reel link is required (e.g. https://www.facebook.com/reel/123…).');
         v.status = 'posted'; v.postedBy = me.name; v.postedAt = now(); v.platforms = str(q.platforms); v.postLink = str(q.postLink); v.updatedAt = now();
+        if (v.fbId && fbIdFrom(v.postLink) !== v.fbId) v.fbId = '';
+        if (!v.fbId) v.fbId = fbIdFrom(v.postLink);
+        if (env.onPosted) env.onPosted(db, v);
         log(db, me, 'posted', v, v.platforms || '');
         notify(['creator', 'supervisor'], '📢 পাবলিশ হয়েছে', '🎬 ' + v.title + (v.platforms ? '\n📍 ' + v.platforms : '') + (v.postLink ? '\n🔗 ' + v.postLink : '') + '\n👤 ' + me.name, v);
         return { msg: 'Marked as posted. Nice!' };
+
+      case 'setViews':
+        need(me, ['poster', 'supervisor']);
+        v = findV(db, q.id);
+        n = Math.round(Number(bnDigits(String(q.views == null ? '' : q.views)).replace(/[,\s]/g, '')));
+        if (!isFinite(n) || n < 0 || String(q.views).trim() === '') throw new Error('Type the total views as a number, e.g. 12500.');
+        v.views = String(n); v.viewsAt = now();
+        if (db.views) db.views.push({ id: uid('w'), time: v.viewsAt, videoId: v.id, title: v.title, views: String(n), source: 'manual · ' + me.name });
+        log(db, me, 'updated views', v, n.toLocaleString('en-US') + ' views');
+        return { msg: 'Views saved.' };
+
+      case 'setRates':
+        need(me, ['supervisor']);
+        if (!env.setRates) return { msg: 'Rates saved.' };
+        env.setRates(q);
+        return { msg: 'Rates saved.' };
 
       case 'undoPosted':
         need(me, ['poster', 'supervisor']);
@@ -1154,6 +1477,55 @@ var Core = (function () {
     if (r === 'poster' || r === 'socialmediamanager' || r === 'smm' || r === 'manager') return 'poster';
     return '';
   }
+  function isFbLink(u) { return /^(https?:\/\/)?([a-z0-9-]+\.)*(facebook\.com|fb\.watch|fb\.com)\/\S+/i.test(str(u)); }
+  function fbIdFrom(u) {
+    u = str(u);
+    var m = u.match(/\/reels?\/(\d{6,})/) || u.match(/\/videos\/(?:[^\/?#]+\/)?(\d{6,})/) || u.match(/[?&](?:v|video_id)=(\d{6,})/);
+    return m ? m[1] : '';
+  }
+  /* Salary report for one month ("YYYY-MM").
+     snaps = view snapshots {videoId, time, views}; monthOf(iso) gives the "YYYY-MM" a time belongs to.
+     A reel's views in a month = its last count up to the end of that month − its last count before the month. */
+  function salary(o) {
+    var M = o.month, rates = o.rates || {}, rv = Number(rates.perVideo) || 0, rk = Number(rates.per1k) || 0;
+    var who = function (v) { return str(v.creator) || o.defaultCreator || 'Unassigned'; };
+    var byV = {};
+    (o.snaps || []).forEach(function (s) { (byV[s.videoId] = byV[s.videoId] || []).push(s); });
+    Object.keys(byV).forEach(function (k) { byV[k].sort(function (a, b) { return a.time < b.time ? -1 : 1; }); });
+    var people = {};
+    var P = function (n) { return people[n] = people[n] || { name: n, approved: [], views: [], approvedCount: 0, monthViews: 0, allReels: 0 }; };
+    o.videos.forEach(function (v) {
+      var name = who(v);
+      if (o.only && name !== o.only) return;
+      var fa = v.firstApprovedAt || v.approvedAt;
+      if (fa && o.monthOf(fa) === M) P(name).approved.push({ id: v.id, title: v.title, date: v.date, approvedAt: fa, version: v.version });
+      var list = byV[v.id] || [];
+      if (v.status !== 'posted' && !list.length) return;
+      if (v.postedAt && o.monthOf(v.postedAt) > M) return;
+      var start = 0, end = null, last = null;
+      list.forEach(function (s) {
+        var ym = o.monthOf(s.time), n = Number(s.views) || 0;
+        if (ym < M) start = n;
+        if (ym <= M) { end = n; last = s.time; }
+      });
+      if (end === null) end = start;
+      var delta = Math.max(0, end - start);
+      var p = P(name); p.allReels++;
+      p.views.push({ id: v.id, title: v.title, postedAt: v.postedAt, postLink: v.postLink, start: start, end: end, delta: delta, lastAt: last || '' });
+      p.monthViews += delta;
+    });
+    var out = Object.keys(people).sort().map(function (k) {
+      var p = people[k];
+      p.approvedCount = p.approved.length;
+      p.videoPay = p.approvedCount * rv;
+      p.viewPay = Math.round(p.monthViews / 1000 * rk * 100) / 100;
+      p.total = Math.round((p.videoPay + p.viewPay) * 100) / 100;
+      p.approved.sort(function (a, b) { return a.approvedAt < b.approvedAt ? -1 : 1; });
+      p.views.sort(function (a, b) { return b.delta - a.delta; });
+      return p;
+    });
+    return { month: M, rates: { perVideo: rv, per1k: rk }, people: out };
+  }
   function authUser(users, pin, wantRole) {
     pin = str(pin);
     if (!pin) return null;
@@ -1171,7 +1543,7 @@ var Core = (function () {
 
   return {
     STATUSES: STATUSES, VIDEO_COLS: VIDEO_COLS, COMMENT_COLS: COMMENT_COLS, ACTIVITY_COLS: ACTIVITY_COLS, USER_COLS: USER_COLS,
-    mutate: mutate, authUser: authUser, roleKey: roleKey, findDriveLink: findDriveLink, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
+    mutate: mutate, authUser: authUser, isFbLink: isFbLink, fbIdFrom: fbIdFrom, salary: salary, roleKey: roleKey, findDriveLink: findDriveLink, parseSource: parseSource, fmt: fmt, uid: uid, now: now, log: log,
     stripExt: stripExt, range: range, guessTitle: guessTitle, bnDigits: bnDigits, blankVideo: blankVideo
   };
 })();
@@ -1223,6 +1595,8 @@ const ICON = {
   ext: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 10h-5a2 2 0 0 0 0 4h5z"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
   sparkle: '<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>'
@@ -1240,7 +1614,7 @@ const QUEUE = { creator: 'changes', supervisor: 'pending', poster: 'approved' };
 
 const S = {
   user: null, pin: LS.get('trsp_pin', ''), videos: [], comments: [], activity: [], driveSync: false,
-  filter: 'all', q: '', openId: null, days: 45, hidden: 0, rev: '', queue: Promise.resolve(), pending: 0, player: null, pmode: '', theme: LS.get('trsp_theme', ''), busy: false
+  filter: 'all', q: '', openId: null, creators: [], fbTracking: false, days: 45, hidden: 0, rev: '', queue: Promise.resolve(), pending: 0, player: null, pmode: '', theme: LS.get('trsp_theme', ''), busy: false
 };
 
 /* ---------- helpers ---------- */
@@ -1338,7 +1712,7 @@ async function call(action, payload = {}) {
   return data;
 }
 function pinTag(pin) { let h = 7; for (const ch of String(pin)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return apiURL() + '#' + h; }
-function saveCache() { try { localStorage.setItem('trsp_cache', JSON.stringify({ tag: pinTag(S.pin), videos: S.videos, comments: S.comments, activity: S.activity, driveSync: S.driveSync, hidden: S.hidden, rev: S.rev, user: S.user })); } catch (e) {} }
+function saveCache() { try { localStorage.setItem('trsp_cache', JSON.stringify({ tag: pinTag(S.pin), videos: S.videos, comments: S.comments, activity: S.activity, driveSync: S.driveSync, hidden: S.hidden, rev: S.rev, user: S.user, creators: S.creators, fbTracking: S.fbTracking })); } catch (e) {} }
 function loadCache() { try { const c = JSON.parse(localStorage.getItem('trsp_cache') || 'null'); return c && c.tag === pinTag(S.pin) ? c : null; } catch (e) { return null; } }
 function applyState(d) {
   if (d.user) S.user = d.user;
@@ -1350,8 +1724,10 @@ function applyState(d) {
   S.driveSync = !!d.driveSync;
   if (d.hidden != null) S.hidden = d.hidden;
   if (d.rev) S.rev = d.rev;
+  if (d.creators) S.creators = d.creators;
+  if (d.fbTracking != null) S.fbTracking = !!d.fbTracking;
 }
-const NO_OPTIMISTIC = { syncDrive: 1 };
+const NO_OPTIMISTIC = { syncDrive: 1, setRates: 1 };
 async function act(action, payload, btn) {
   // 1) apply the change on screen instantly (same rules as the server), 2) save to the server in the background
   if (!NO_OPTIMISTIC[action]) {
@@ -1444,6 +1820,7 @@ function boot() {
       <span id="saving" class="saving" style="display:none"><span class="spin dark"></span>Saving…</span>
       <button class="icon-btn hide-sm" title="Refresh" onclick="refresh(true)">${ic('refresh')}</button>
       <button class="icon-btn" title="Activity" id="bellBtn" onclick="openActivity()">${ic('bell')}<span id="bellBadge"></span></button>
+      ${u.role !== 'poster' ? `<button class="btn sm salary-btn" title="Salary tracking" onclick="openSalary()">${ic('wallet')}<span class="hide-sm">Salary</span></button>` : ''}
       <button class="icon-btn hide-sm" title="Guide" onclick="openGuide()">${ic('help')}</button>
       <button class="icon-btn hide-sm" title="Theme" onclick="toggleTheme()">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button>
       <div class="who" onclick="openMenu()" style="cursor:pointer" title="Menu">${avatar(u.name, u.role)}<span class="nm">${esc(u.name)} · ${ROLE_LABEL[u.role]}</span></div>
@@ -1451,11 +1828,12 @@ function boot() {
   </div></header>
   <main>
     <section class="hero" id="hero"></section>
+    <section id="salcardWrap"></section>
     <section class="stats" id="stats"></section>
     <section class="toolbar glass" id="toolbar"></section>
     <section id="feed"></section>
   </main>`;
-  renderChrome(); renderFeed();
+  renderChrome(); renderFeed(); loadSalaryCard();
   const m = location.hash.match(/v=([\w-]+)/);
   if (m && S.videos.some(v => v.id === m[1])) openReview(m[1]);
 }
@@ -1477,7 +1855,7 @@ function renderChrome() {
       ${q ? `<button class="btn" onclick="setFilter('queue')">${ic('list')}My queue (${q})</button>` : ''}
     </div>`;
   const week = S.videos.filter(v => (Date.now() - Date.parse(v.date + 'T00:00:00')) < 7 * 864e5).length;
-  const stat = (key, n, label, color) => `<button class="stat glass ${S.filter === key ? 'on' : ''}" onclick="setFilter('${key}')"><div class="n">${n}</div><div class="t"><i style="background:${color}"></i>${label}</div></button>`;
+  const stat = (key, n, label, color) => `<button class="stat glass ${S.filter === key && key !== 'all' ? 'on' : ''}" onclick="setFilter('${key}')"><div class="n">${n}</div><div class="t"><i style="background:${color}"></i>${label}</div></button>`;
   $('#stats').innerHTML = stat('pending', c('pending'), 'In review', STATUS.pending.color) + stat('changes', c('changes'), 'Needs correction', STATUS.changes.color) +
     stat('approved', c('approved'), 'Ready to post', STATUS.approved.color) + stat('posted', c('posted'), 'Posted', STATUS.posted.color) + stat('all', week, 'Last 7 days', '#8b5cf6');
   const tabs = [['queue', 'My queue', q], ['all', 'All', S.videos.length], ['pending', 'In review', c('pending')], ['changes', 'Needs fix', c('changes')], ['approved', 'Approved', c('approved')], ['posted', 'Posted', c('posted')]];
@@ -1531,6 +1909,7 @@ function cardHTML(v) {
     <div class="ph" style="background:linear-gradient(160deg,hsl(${h},70%,45%),hsl(${(h + 50) % 360},70%,25%))">${esc((v.title || '?').trim().charAt(0))}</div>
     ${th ? `<img class="thumb" loading="lazy" src="${th}" alt="" onerror="this.remove()">` : (playLink(v) || {}).kind === 'video' ? `<video class="thumb" muted playsinline preload="none" data-src="${esc(playLink(v).url)}"></video>` : ''}
     <div class="tl">${pill(v.status)}<span class="pill ver">#${v._n || ''} · v${esc(v.version || 1)}</span></div>
+    ${v.status === 'posted' && v.views !== '' && v.views != null ? `<span class="pill viewschip">${ic('eye')}${fmtNum(v.views)}</span>` : ''}
     ${tgInfo(v) ? `<span class="tgmark" title="Telegram">${ic('send')}</span>` : ''}
     <div class="play">${ic('play')}</div>
     ${watchURL(v) ? `<a class="pill watchchip" href="${esc(watchURL(v))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="ভিডিও দেখুন (নতুন ট্যাবে)">${ic('play')}দেখুন</a>` : ''}
@@ -1753,7 +2132,15 @@ function actionBox(v) {
 }
 function postedLine(v) {
   return `<div class="okline">${ic('send', 'style="color:var(--blue)"')}<span>Posted by <b>${esc(v.postedBy || '—')}</b> ${v.postedAt ? '· ' + fullTime(v.postedAt) : ''}${v.platforms ? ' on <b>' + esc(v.platforms) + '</b>' : ''}</span></div>
-    ${v.postLink ? `<a class="btn sm" style="margin-top:6px" href="${esc(v.postLink)}" target="_blank" rel="noopener">${ic('ext')}Open the post</a>` : ''}`;
+    ${v.postLink ? `<a class="btn sm" style="margin-top:6px" href="${esc(v.postLink)}" target="_blank" rel="noopener">${ic('ext')}Open on Facebook</a>` : ''}
+    <div class="okline" style="margin-top:10px">${ic('eye', 'style="color:var(--violet)"')}<span>${v.views !== '' && v.views != null ? `<b>${Number(v.views).toLocaleString('en-US')}</b> views · updated ${ago(v.viewsAt)}` : 'Views not counted yet'}${S.fbTracking ? ' · auto-updated every 3 days' : ''}</span></div>
+    ${S.user.role !== 'creator' ? `<div class="row" style="margin-top:8px"><input class="inp" id="viewsInp" inputmode="numeric" placeholder="Total views now, e.g. 12500" style="flex:1;min-width:160px"><button class="btn sm" onclick="doViews(this)">${ic('check')}Save views</button></div>
+    <div class="hint">${S.fbTracking ? 'Only needed if the automatic count looks wrong.' : 'Open the reel on Facebook and type the view count you see there. Do this at least every few days and on the 1st of each month.'}</div>` : ''}`;
+}
+function fmtNum(n) { n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n); }
+async function doViews(b) {
+  const val = $('#viewsInp').value.trim(); if (!val) { toast('Type the total views', true); return; }
+  if (await act('setViews', { id: S.openId, views: val }, b)) renderPanel();
 }
 function postForm(v) {
   return `<div class="box" id="postBox"><h4>Post this reel <span class="mini-tag g">approved</span></h4>
@@ -1761,7 +2148,9 @@ function postForm(v) {
     ${v.caption ? `<button class="btn" onclick="copyCaption()">${ic('copy')}Copy caption</button>` : ''}</div>
     <div style="margin:16px 0 8px;font-weight:700;font-size:14px">Where did you post it?</div>
     <div class="chips">${CONFIG.PLATFORMS.map(p => `<label class="chk"><input type="checkbox" value="${esc(p)}" ${p === CONFIG.PLATFORMS[0] ? 'checked' : ''}>${esc(p)}</label>`).join('')}</div>
-    <input class="inp" id="postLink" style="margin-top:10px" placeholder="Post link (optional)">
+    <label class="lbl">Facebook reel link <span style="color:var(--rose)">*</span></label>
+    <input class="inp" id="postLink" placeholder="https://www.facebook.com/reel/1234567890" required>
+    <div class="hint">Required. Open the posted reel on the TRSP page → Share → Copy link. Views (and the creator's pay) are counted from this link.</div>
     <button class="btn green block" style="margin-top:12px" onclick="doPosted(this)">${ic('check')}Mark as posted</button>
   </div>`;
 }
@@ -1817,6 +2206,7 @@ function renderPanel() {
       <datalist id="seriesList2">${[...new Set(CONFIG.SERIES.concat(S.videos.map(x => x.series).filter(Boolean)))].map(s => `<option value="${esc(s)}">`).join('')}</datalist>
       <label class="lbl">Caption</label><textarea class="inp bn" id="eCaption" rows="5">${esc(v.caption)}</textarea>
       <label class="lbl">Preview link (Drive / YouTube, plays inside the site)</label><input class="inp" id="ePreview" value="${esc(v.preview || '')}">
+      ${r === 'supervisor' ? `<label class="lbl">Creator (who gets paid for this reel)</label><select class="inp" id="eCreator">${[...new Set(S.creators.concat(v.creator ? [v.creator] : []))].map(n => `<option ${n === v.creator ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="" ${!v.creator ? 'selected' : ''}>— not set —</option></select>` : ''}
       <label class="lbl">Note for the supervisor</label><input class="inp bn" id="eNotes" value="${esc(v.notes)}">
       <div class="row" style="margin-top:12px;justify-content:space-between">
         <button class="btn sm danger" onclick="doDelete(this)">${ic('trash')}Remove from list</button>
@@ -1848,11 +2238,13 @@ async function doReplace(b) {
 async function doPosted(b) {
   const platforms = $$('#postBox .chk input:checked').map(i => i.value).join(', ');
   if (!platforms) { toast('Tick at least one platform', true); return; }
-  if (await act('markPosted', { id: S.openId, platforms, postLink: $('#postLink').value }, b)) renderPanel();
+  const postLink = $('#postLink').value.trim();
+  if (!Core.isFbLink(postLink)) { toast('Paste the Facebook reel link first (required)', true); $('#postLink').focus(); return; }
+  if (await act('markPosted', { id: S.openId, platforms, postLink }, b)) renderPanel();
 }
 async function doUndoPost(b) { if (await act('undoPosted', { id: S.openId }, b)) renderPanel(); }
 async function doEdit(b) {
-  if (await act('updateVideo', { id: S.openId, title: $('#eTitle').value, date: $('#eDate').value, series: $('#eSeries').value, caption: $('#eCaption').value, notes: $('#eNotes').value, preview: $('#ePreview').value.trim() }, b)) { mountPlayer(cur()); renderPanel(); }
+  if (await act('updateVideo', { id: S.openId, title: $('#eTitle').value, date: $('#eDate').value, series: $('#eSeries').value, caption: $('#eCaption').value, notes: $('#eNotes').value, preview: $('#ePreview').value.trim(), ...($('#eCreator') ? { creator: $('#eCreator').value } : {}) }, b)) { mountPlayer(cur()); renderPanel(); }
 }
 async function doDelete(b) {
   if (!(await confirmBox('Remove this reel?', 'It will be removed from this site with its comments. The video file in Drive/GitHub is not deleted.', 'Remove', 'rose'))) return;
@@ -1912,6 +2304,273 @@ function exportCSV() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'trsp-reels-' + todayStr() + '.csv'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+/* ---------- salary tracking (creator + supervisor) ---------- */
+const taka = n => '৳' + (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const thisMonth = () => new Date().toLocaleDateString('en-CA').slice(0, 7);
+const monthName = m => { const d = new Date(m + '-01T00:00:00'); return isNaN(d) ? m : d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }); };
+async function loadSalaryCard() {
+  const w = $('#salcardWrap'); if (!w || !S.user || S.user.role === 'poster') return;
+  const draw = note => {
+    w.innerHTML = `<button class="salcard" onclick="openSalary()" aria-label="Open salary">
+      <span class="ic">${ic('wallet')}</span>
+      <span class="txt"><b>Salary sheet</b><small>${S.user.role === 'creator' ? 'Your monthly pay, views and approved reels' : 'Monthly pay, views upload and Excel download'}</small></span>
+      <span class="cta">Open Salary ${ic('right')}</span>
+      ${note ? `<span class="warnline">${ic('alert')}${note}</span>` : ''}
+    </button>`;
+  };
+  draw('');
+  if (S.user.role !== 'supervisor') return;
+  try {   // supervisor only: a reminder when something needs doing (no amounts shown here)
+    const r = await call('salary', { month: thisMonth() });
+    const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); const prev = d.toLocaleDateString('en-CA').slice(0, 7);
+    const notes = [];
+    if (!r.rates.perVideo && !r.rates.per1k) notes.push('Set the rates');
+    if (r.mode === 'upload' && r.firstPosted && r.firstPosted.slice(0, 7) <= prev && !(r.uploadedMonths || []).includes(prev)) notes.push(`Upload the Facebook views file for ${monthName(prev)}`);
+    if (notes.length) draw('To do: ' + notes.join(' · '));
+  } catch (e) {}
+}
+async function openSalary(month) {
+  month = month || S.salMonth || thisMonth(); S.salMonth = month;
+  let o = $('.overlay.sal');
+  if (!o) { o = openModal('', 'salary', 'sal'); }
+  const m = $('.modal', o);
+  m.innerHTML = `<h3>Salary tracking ${xBtn}</h3><div class="loading" style="padding:50px"><span class="spin dark"></span></div>`;
+  try { S.sal = await call('salary', { month }); }
+  catch (e) { m.innerHTML = `<h3>Salary tracking ${xBtn}</h3><p class="hint" style="color:var(--rose)">${esc(e.message)}</p>`; return; }
+  renderSalary();
+}
+function renderSalary() {
+  const o = $('.overlay.sal'); if (!o) return;
+  const r = S.sal, sup = S.user.role === 'supervisor', ppl = r.people;
+  const sum = k => ppl.reduce((a, p) => a + (Number(p[k]) || 0), 0);
+  const cur = r.month === thisMonth();
+  $('.modal', o).innerHTML = `
+    <h3>Salary tracking ${xBtn}</h3>
+    <p class="hint" style="margin-top:4px">Pay = approved reels × rate per reel + this month's views of all the creator's posted reels ÷ 1000 × rate per 1000 views.</p>
+    <div class="sal-top">
+      <div class="f"><label>Month</label><input class="inp" type="month" id="salMonth" value="${esc(r.month)}" max="${thisMonth()}"></div>
+      <div class="f"><label>Per approved reel (৳)</label><input class="inp" id="rateV" inputmode="decimal" value="${r.rates.perVideo}" ${sup ? '' : 'disabled'}></div>
+      <div class="f"><label>Per 1000 views (৳)</label><input class="inp" id="rateK" inputmode="decimal" value="${r.rates.per1k}" ${sup ? '' : 'disabled'}></div>
+      ${sup ? `<button class="btn sm" id="saveRates">${ic('check')}Save rates</button>` : ''}
+      <span style="flex:1"></span>
+      <button class="btn primary sm" id="dlXlsx">${ic('download')}Download Excel</button>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="n">${sum('approvedCount')}</div><div class="t">Reels approved in ${esc(monthName(r.month))}</div></div>
+      <div class="tile"><div class="n">${sum('monthViews').toLocaleString('en-US')}</div><div class="t">Views ${cur ? 'so far this month' : 'in ' + esc(monthName(r.month))}</div></div>
+      <div class="tile"><div class="n">${taka(sum('videoPay'))} + ${taka(sum('viewPay'))}</div><div class="t">Reel pay + view pay</div></div>
+      <div class="tile total"><div class="n">${taka(sum('total'))}</div><div class="t">${cur ? 'Estimated total (month not over)' : 'Total to pay'}</div></div>
+    </div>
+    ${viewsSourceHTML(r, sup)}
+    ${ppl.length ? ppl.map(p => personHTML(p, ppl.length > 1)).join('') : `<div class="empty" style="padding:30px">${ic('wallet')}<h4>Nothing for ${esc(monthName(r.month))}</h4><p>No reels were approved or watched in this month yet.</p></div>`}`;
+  $('#salMonth', o).onchange = e => e.target.value && openSalary(e.target.value);
+  const sr = $('#saveRates', o);
+  if (sr) sr.onclick = async () => {
+    sr.disabled = true;
+    try { await call('setRates', { perVideo: $('#rateV', o).value, per1k: $('#rateK', o).value }); toast('Rates saved'); openSalary(r.month); loadSalaryCard(); }
+    catch (e) { toast(e.message, true); sr.disabled = false; }
+  };
+  $$('#vmode button', o).forEach(bt => bt.onclick = async () => {
+    if (bt.classList.contains('on')) return;
+    try { S.sal = await call('setViewsMode', { mode: bt.dataset.m, month: r.month }); toast(S.sal.msg); renderSalary(); } catch (e) { toast(e.message, true); }
+  });
+  const fi = $('#viewsFile', o); if (fi) fi.onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) readViewsFile(f); };
+  const tb = $('#tplBtn', o); if (tb) tb.onclick = () => downloadTemplate(tb);
+  const sv = $('#syncViews', o);
+  if (sv) sv.onclick = async () => {
+    sv.disabled = true; sv.innerHTML = '<span class="spin dark"></span> Updating…';
+    try { S.sal = await call('syncViews', { month: r.month }); toast(S.sal.msg || 'Views updated'); renderSalary(); refresh(false, true); }
+    catch (e) { toast(e.message, true); sv.disabled = false; sv.innerHTML = ic('refresh') + 'Update views now'; }
+  };
+  $('#dlXlsx', o).onclick = e => downloadSalary(e.currentTarget);
+  $$('tr[data-v]', o).forEach(tr => tr.onclick = () => { if (S.videos.some(v => v.id === tr.dataset.v)) { closeModal(o); openReview(tr.dataset.v); } });
+}
+function viewsSourceHTML(r, sup) {
+  const prev = (() => { const d = new Date(r.month + '-01T00:00:00'); d.setMonth(d.getMonth() - 1); return d.toLocaleDateString('en-CA').slice(0, 7); })();
+  const done = m => (r.uploadedMonths || []).includes(m);
+  if (!sup) return `<div class="sal-note">${ic('eye')}<span>${r.mode === 'auto' ? 'Views update automatically from Facebook every 3 days.' : 'Views are added by the supervisor once a month from the Facebook page file.'} ${done(r.month) ? 'Views for ' + esc(monthName(r.month)) + ' are in.' : 'Views for ' + esc(monthName(r.month)) + ' are not uploaded yet, so this number may grow.'}</span></div>`;
+  const auto = r.mode === 'auto';
+  return `<div class="box vsrc">
+    <h4>How views are counted ${ic('eye')}</h4>
+    <div class="seg" id="vmode" style="display:inline-flex"><button data-m="upload" class="${auto ? '' : 'on'}">${ic('upload')}Monthly file upload</button><button data-m="auto" class="${auto ? 'on' : ''}">${ic('refresh')}Automatic</button></div>
+    ${auto ? `
+      <div class="sal-note" style="margin-top:12px">${ic(r.hasToken ? 'checkc' : 'alert')}<span>${r.hasToken
+        ? `Connected. Views update every 3 days and on the 1st of each month.${r.lastRun ? ' Last update ' + ago(r.lastRun) + '.' : ''}${r.lastError ? ` <span style="color:var(--rose)">Problems: ${esc(r.lastError)}</span>` : ''}`
+        : '<b>Not connected yet.</b> Until the token is added, nothing is counted automatically. Follow the steps below, or switch back to monthly file upload.'}
+        ${r.hasToken ? `<button class="btn sm" id="syncViews" style="margin-left:6px">${ic('refresh')}Update views now</button>` : ''}</span></div>
+      <details class="tut" ${r.hasToken ? '' : 'open'}><summary>${ic('help')}What is needed for automatic counting (step by step)</summary>${TUT_AUTO}</details>`
+    : `
+      <div class="up-row">
+        <div><b>Upload the Facebook file for ${esc(monthName(r.month))}</b>
+          <div class="hint" style="margin:2px 0 0">${done(r.month) ? `${ic('checkc', 'style="width:13px;height:13px;color:var(--green);vertical-align:-2px"')} Uploaded. Uploading again replaces it.` : 'Not uploaded yet.'}
+          ${!done(prev) && prev >= (r.firstPosted || '9').slice(0, 7) ? ` <span style="color:var(--rose)">${esc(monthName(prev))} is missing too.</span>` : ''}</div></div>
+        <span style="flex:1"></span>
+        <button class="btn sm" id="tplBtn">${ic('download')}Template</button>
+        <label class="btn primary sm" style="cursor:pointer">${ic('upload')}Choose CSV / Excel<input type="file" id="viewsFile" accept=".csv,.xlsx,.xls,text/csv" hidden></label>
+      </div>
+      <details class="tut"><summary>${ic('help')}How to get this file from Facebook (step by step)</summary>${TUT_UPLOAD(r)}</details>`}
+  </div>`;
+}
+const TUT_AUTO = `<div class="gbody" style="font-size:14px">
+  <p>অটোমেটিক গণনার জন্য Facebook পেজের একটা <b>Page access token</b> লাগে। এটা দিয়ে সাইট নিজে Facebook থেকে প্রতিটা রিলের ভিউ আনে। পেজে যার <b>Insights দেখার অনুমতি</b> আছে, তিনিই এই token বানাতে পারেন।</p>
+  <h5>ধাপ ১ — পেজ অ্যাডমিন অনুমতি দেবেন</h5>
+  <ol><li>পেজের অ্যাডমিন <b>Meta Business Suite → Settings (⚙️) → People</b> (বা <b>Business assets → Pages → আপনার পেজ</b>) খুলবেন।</li>
+  <li><b>Creator (ওয়েবসাইট যিনি চালান)</b> বা Social Media Manager-কে বেছে <b>Insights / View performance</b> অনুমতি দেবেন। শুধু এটুকুই যথেষ্ট, পোস্ট বা মেসেজের অনুমতি লাগবে না।</li></ol>
+  <h5>ধাপ ২ — token বানানো (যিনি অনুমতি পেলেন)</h5>
+  <ol><li><a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> → <b>Create app</b> → ধরন <b>Business</b> → নাম দিন (যেমন TRSP Reels Views)।</li>
+  <li><b>Tools → Graph API Explorer</b> → ডানে নিজের app বেছে নিন।</li>
+  <li><b>Permissions</b>-এ যোগ করুন: <code>pages_show_list</code>, <code>pages_read_engagement</code>, <code>read_insights</code> → <b>Generate Access Token</b> → Facebook জিজ্ঞেস করলে TRSP পেজ বেছে Continue।</li>
+  <li>নিচে <b>ⓘ → Open in Access Token Tool → Extend Access Token</b> চাপুন। নতুন লম্বা token কপি করুন।</li>
+  <li>Graph API Explorer-এ ফিরে সেই token বসিয়ে ঠিকানার ঘরে লিখুন <code>me/accounts</code> → <b>Submit</b>। TRSP পেজের পাশে যে <code>access_token</code> দেখাবে, সেটাই <b>Page access token</b>।</li></ol>
+  <h5>ধাপ ৩ — Creator-কে যা পাঠাতে হবে</h5>
+  <ul><li>শুধু ওই <b>Page access token</b>টা। গ্রুপে না, <b>প্রাইভেট মেসেজে</b> পাঠান, কারণ এটা দিয়ে পেজের পরিসংখ্যান পড়া যায়।</li>
+  <li>Creator নিজে অনুমতি পেয়ে থাকলে কাউকে কিছু পাঠাতে হবে না, Creator নিজেই ধাপ ২ করবেন।</li></ul>
+  <h5>ধাপ ৪ — Creator যা করবেন</h5>
+  <ol><li>Google Sheet → <b>Extensions → Apps Script → ⚙️ Project Settings → Script properties → Add script property</b>: নাম <code>FB_PAGE_TOKEN</code>, মান ওই token → Save।</li>
+  <li>এখানে <b>Automatic</b> বেছে নিয়ে <b>Update views now</b> চাপুন। কয়েকটা রিলের সংখ্যা Facebook-এ দেখানো ভিউয়ের সাথে মিলিয়ে নিন।</li>
+  <li>না মিললে বা ভুল দেখালে আবার <b>Monthly file upload</b>-এ ফিরে যান। কোনো ডেটা হারাবে না।</li></ol>
+  <div class="warn">Facebook মাঝে মাঝে নিয়ম বদলায়, তাই token কাজ না করলে লাল লেখায় কারণ দেখাবে। অনুমতি সরিয়ে নিলে বা পাসওয়ার্ড বদলালে token বাতিল হতে পারে, তখন ধাপ ২ আবার করতে হবে।</div></div>`;
+const TUT_UPLOAD = r => `<div class="gbody" style="font-size:14px">
+  <p>প্রতি মাস শেষ হওয়ার পর (১–৩ তারিখের মধ্যে) একবার করলেই হবে। Social Media Manager-এর পেজে অ্যাক্সেস আছে, তাই সাধারণত তিনিই ফাইলটা নামিয়ে Supervisor-কে দেবেন।</p>
+  <h5>ধাপ ১ — Facebook থেকে ফাইল নামানো (Social Media Manager)</h5>
+  <ol><li>কম্পিউটারে <a href="https://business.facebook.com" target="_blank" rel="noopener">business.facebook.com</a> (Meta Business Suite) খুলে বাঁ দিক থেকে TRSP পেজ বেছে নিন।</li>
+  <li>বাঁ মেনু থেকে <b>Insights → Content</b> খুলুন।</li>
+  <li>উপরে তারিখের ঘর থেকে <b>Custom</b> বেছে নিন: শুরু <b>${esc(r.firstPosted || 'প্রথম রিল পোস্টের দিন')}</b> (প্রথম রিল যেদিন পোস্ট হয়েছিল), শেষ <b>${esc(monthName(r.month))}-এর শেষ দিন</b>। এতে আগের মাসের রিলগুলোও আসবে, কারণ ওগুলোর এ মাসের ভিউও বেতনে গোনা হয়।</li>
+  <li>Content type থেকে <b>Reels</b> (বা All) রাখুন।</li>
+  <li>ডান দিকের <b>Export data</b> চাপুন → <b>CSV</b> বা <b>Excel</b> → Generate/Export → ফাইল ডাউনলোড হবে।</li>
+  <li>ফাইলটা Supervisor-কে পাঠিয়ে দিন (WhatsApp/Telegram/ইমেইল)।</li></ol>
+  <div class="tip">মেনুর নাম একটু ভিন্ন হতে পারে (যেমন <b>Content → Insights</b> বা <b>Professional dashboard</b>)। দরকার শুধু এমন একটা ফাইল, যেখানে প্রতিটা রিলের <b>লিংক বা Post ID</b> আর <b>Views</b> (বা Plays) কলাম আছে।</div>
+  <h5>ধাপ ২ — এখানে আপলোড করা (Supervisor)</h5>
+  <ol><li>উপরে <b>Month</b> ঘরে সঠিক মাস বেছে নিন।</li>
+  <li><b>Choose CSV / Excel</b> চেপে ফাইলটা দিন।</li>
+  <li>একটা মিলিয়ে দেখার স্ক্রিন আসবে। সাইট নিজে লিংক বা ID দেখে প্রতিটা লাইন সঠিক রিলের সাথে মেলাবে। কোনো লাইন না মিললে পাশের ঘর থেকে হাতে রিল বেছে দিন।</li>
+  <li><b>Views column</b> ঠিক আছে কিনা দেখুন (সাধারণত "Views" বা "Plays")।</li>
+  <li><b>এই ফাইলের সংখ্যা কী?</b> Facebook-এ একটা রিলের নিচে যে মোট ভিউ দেখায়, ফাইলের সংখ্যা তার সমান হলে <b>Total so far</b> বেছে নিন। শুধু ওই মাসের ভিউ হলে <b>This month only</b>।</li>
+  <li><b>Save views</b> চাপুন। বেতনের হিসাব সাথে সাথে আপডেট হবে।</li></ol>
+  <h5>Facebook-এর ফাইল না পেলে</h5>
+  <p><b>Template</b> চাপলে সব পোস্ট হওয়া রিলের লিংকসহ একটা CSV নামবে। প্রতিটা রিলের মোট ভিউ (Facebook-এ যা দেখায়) <b>Views</b> কলামে লিখে একই ফাইল আপলোড করুন।</p></div>`;
+async function downloadTemplate(btn) {
+  const rows = [['Reel', 'Posted on', 'Facebook link', 'Views']].concat((S.sal.posted || []).filter(p => p.postLink).map(p => [p.title, p.postedAt ? new Date(p.postedAt).toLocaleDateString('en-CA') : '', p.postLink, '']));
+  const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `TRSP-views-${S.sal.month}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* read the Facebook export (CSV/Excel), find the columns, match each row to a reel */
+async function readViewsFile(file) {
+  let X; try { X = await loadXLSX(); } catch (e) { return toast(e.message, true); }
+  let aoa;
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = /\.csv$/i.test(file.name) ? X.read(new TextDecoder('utf-8').decode(buf), { type: 'string', raw: true }) : X.read(buf, { type: 'array' });
+    aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+  } catch (e) { return toast('Could not read this file. Use the CSV or Excel file from Facebook.', true); }
+  let hi = aoa.slice(0, 8).findIndex(r => r.some(c => /views|plays|permalink|post id|link/i.test(String(c))));
+  if (hi < 0) return toast('No "Views" or "Link" column found in this file.', true);
+  const head = aoa[hi].map(c => String(c).trim()), data = aoa.slice(hi + 1).filter(r => r.some(c => String(c).trim()));
+  const pick = (res, not) => head.findIndex(h => res.some(re => re.test(h)) && !(not && not.test(h)));
+  let vc = pick([/^views$/i]); if (vc < 0) vc = pick([/^plays$/i]); if (vc < 0) vc = pick([/views|plays/i], /organic|paid|unique|seconds|time|avg|average|rate/i); if (vc < 0) vc = pick([/views|plays/i]);
+  S.imp = { head, data, vc, kind: 'total', file: file.name };
+  S.imp.rows = data.map(r => ({ cells: r, videoId: matchReel(r) }));
+  openImport();
+}
+function matchReel(row) {
+  const text = row.join(' '), nums = text.match(/\d{8,}/g) || [];
+  const posted = S.sal.posted || [];
+  const norm = u => String(u || '').toLowerCase().replace(/^https?:\/\/(www\.|m\.|web\.)?/, '').replace(/[?#].*$/, '').replace(/\/$/, '');
+  for (const p of posted) {
+    const ids = [p.fbId].concat(String(p.postLink || '').match(/\d{8,}/g) || []).filter(Boolean);
+    if (ids.some(id => nums.includes(id))) return p.id;
+    if (p.postLink && row.some(c => norm(c) && norm(c) === norm(p.postLink))) return p.id;
+  }
+  return '';
+}
+function openImport() {
+  const I = S.imp, posted = S.sal.posted || [];
+  const titleCol = I.head.findIndex(h => /title|description|message|reel/i.test(h));
+  const o = openModal('', 'salary', 'imp');
+  const draw = () => {
+    const ok = I.rows.filter(r => r.videoId && String(r.cells[I.vc] || '').trim() !== '').length;
+    $('.modal', o).innerHTML = `
+      <h3>Check before saving ${xBtn}</h3>
+      <p class="hint" style="margin-top:4px">${esc(I.file)} · ${I.rows.length} rows · month <b>${esc(monthName(S.sal.month))}</b></p>
+      <div class="sal-top">
+        <div class="f"><label>Views column</label><select class="inp" id="impVc" style="width:220px">${I.head.map((h, i) => `<option value="${i}" ${i === I.vc ? 'selected' : ''}>${esc(h || 'Column ' + (i + 1))}</option>`).join('')}</select></div>
+        <div class="f"><label>The numbers in this file are</label><div class="seg" id="impKind"><button data-k="total" class="${I.kind === 'total' ? 'on' : ''}">Total so far</button><button data-k="month" class="${I.kind === 'month' ? 'on' : ''}">This month only</button></div></div>
+      </div>
+      <div class="tblwrap" style="margin-top:12px;max-height:52vh;overflow:auto"><table class="stbl"><tr><th>From the file</th><th class="num">Views</th><th>Reel on the site</th></tr>
+      ${I.rows.map((r, i) => `<tr><td class="bn" style="max-width:340px">${esc(String(titleCol >= 0 ? r.cells[titleCol] : r.cells.find(c => String(c).length > 12) || '').slice(0, 90))}</td>
+        <td class="num">${esc(r.cells[I.vc])}</td>
+        <td><select class="inp" data-i="${i}" style="min-width:220px;padding:7px 10px;${r.videoId ? '' : 'border-color:rgba(244,63,94,.5)'}"><option value="">— skip —</option>${posted.map(p => `<option value="${p.id}" ${p.id === r.videoId ? 'selected' : ''}>${esc(p.title || 'Untitled')}</option>`).join('')}</select></td></tr>`).join('')}
+      </table></div>
+      <div class="foot"><span class="hint" style="margin:0 auto 0 0">${ok} of ${I.rows.length} rows will be saved${posted.length > ok ? ` · ${posted.length - ok} posted reel(s) have no row` : ''}.</span>
+        <button class="btn" onclick="closeModal()">Cancel</button><button class="btn green" id="impSave">${ic('check')}Save views</button></div>`;
+    $('#impVc', o).onchange = e => { I.vc = Number(e.target.value); draw(); };
+    $$('#impKind button', o).forEach(b => b.onclick = () => { I.kind = b.dataset.k; draw(); });
+    $$('select[data-i]', o).forEach(sel => sel.onchange = () => { I.rows[Number(sel.dataset.i)].videoId = sel.value; draw(); });
+    $('#impSave', o).onclick = async e => {
+      const rows = I.rows.filter(r => r.videoId).map(r => ({ videoId: r.videoId, views: String(r.cells[I.vc] || '').replace(/[^\d.]/g, '') })).filter(r => r.views !== '');
+      const seen = new Set(); if (rows.some(r => seen.has(r.videoId) || !seen.add(r.videoId))) return toast('Two rows point to the same reel. Fix that first.', true);
+      if (!rows.length) return toast('No rows to save', true);
+      const b = e.currentTarget; b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+      try { S.sal = await call('importViews', { month: S.sal.month, kind: I.kind, rows }); closeModal(o); toast(S.sal.msg); renderSalary(); refresh(false, true); loadSalaryCard(); }
+      catch (er) { toast(er.message, true); b.disabled = false; b.innerHTML = ic('check') + 'Save views'; }
+    };
+  };
+  draw();
+}
+function personHTML(p, showName) {
+  return `<div class="box">
+    <h4>${showName ? esc(p.name) + ' — ' : ''}${taka(p.total)} <span>${p.approvedCount} reel${p.approvedCount === 1 ? '' : 's'} × ${taka(S.sal.rates.perVideo)} + ${p.monthViews.toLocaleString('en-US')} views</span></h4>
+    <div style="font-weight:700;font-size:14px;margin:6px 0 2px">Approved this month (${p.approvedCount})</div>
+    ${p.approved.length ? `<div class="tblwrap"><table class="stbl"><tr><th>#</th><th>Reel</th><th>Made on</th><th>Approved on</th><th class="num">Pay</th></tr>
+      ${p.approved.map((a, i) => `<tr class="click" data-v="${esc(a.id)}"><td>${i + 1}</td><td class="bn">${esc(a.title || 'Untitled')}</td><td>${esc(a.date)}</td><td>${fullTime(a.approvedAt)}</td><td class="num">${taka(S.sal.rates.perVideo)}</td></tr>`).join('')}</table></div>` : '<div class="hint">None yet.</div>'}
+    <div style="font-weight:700;font-size:14px;margin:16px 0 2px">Views this month — all posted reels (${p.views.length})</div>
+    ${p.views.length ? `<div class="tblwrap"><table class="stbl"><tr><th>Reel</th><th>Posted</th><th class="num">Start of month</th><th class="num">End of month</th><th class="num">This month</th><th>Counted</th></tr>
+      ${p.views.map(x => `<tr class="click" data-v="${esc(x.id)}"><td class="bn">${esc(x.title || 'Untitled')}</td><td>${x.postedAt ? esc(new Date(x.postedAt).toLocaleDateString('en-CA')) : ''}</td><td class="num">${x.start.toLocaleString('en-US')}</td><td class="num">${x.end.toLocaleString('en-US')}</td><td class="num"><b>${x.delta.toLocaleString('en-US')}</b></td><td>${x.lastAt ? ago(x.lastAt) : '<span style="color:var(--rose)">not yet</span>'}</td></tr>`).join('')}</table></div>` : '<div class="hint">No posted reels yet.</div>'}
+  </div>`;
+}
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((ok, bad) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = () => ok(window.XLSX); sc.onerror = () => bad(new Error('Could not load the Excel tool. Check your internet and try again.'));
+    document.head.appendChild(sc);
+  });
+}
+async function downloadSalary(btn) {
+  const r = S.sal, old = btn.innerHTML;
+  const rv = Number(($('#rateV') || {}).value) || r.rates.perVideo, rk = Number(($('#rateK') || {}).value) || r.rates.per1k;
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const X = await loadXLSX(), wb = X.utils.book_new(), M = monthName(r.month);
+    // 1) Payment sheet — with formulas, so the numbers can be checked or changed in Excel
+    const pay = [[`Learn with TRSP Reels — creator payment sheet`], [`Month: ${M}`], [`Made on: ${new Date().toLocaleString('en-GB')}`], [],
+      ['Rate per approved reel (৳)', rv], ['Rate per 1000 views (৳)', rk], [],
+      ['Creator', 'Approved reels', 'Reel pay (৳)', 'Views this month', 'View pay (৳)', 'Total (৳)']];
+    const first = pay.length + 1;
+    r.people.forEach((p, i) => { const row = first + i; pay.push([p.name, p.approvedCount, { f: `B${row}*$B$5` }, p.monthViews, { f: `ROUND(D${row}/1000*$B$6,2)` }, { f: `C${row}+E${row}` }]); });
+    const last = pay.length;
+    pay.push(['Total', { f: `SUM(B${first}:B${last})` }, { f: `SUM(C${first}:C${last})` }, { f: `SUM(D${first}:D${last})` }, { f: `SUM(E${first}:E${last})` }, { f: `SUM(F${first}:F${last})` }]);
+    const ws1 = X.utils.aoa_to_sheet(pay); ws1['!cols'] = [{ wch: 30 }, { wch: 16 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 14 }];
+    X.utils.book_append_sheet(wb, ws1, 'Payment');
+    // 2) Approved reels
+    const ap = [['Creator', '#', 'Reel', 'Made on', 'Approved on', 'Version', 'Pay (৳)']];
+    r.people.forEach(p => p.approved.forEach((a, i) => ap.push([p.name, i + 1, a.title, a.date, new Date(a.approvedAt).toLocaleString('en-GB'), Number(a.version) || 1, rv])));
+    const ws2 = X.utils.aoa_to_sheet(ap); ws2['!cols'] = [{ wch: 18 }, { wch: 5 }, { wch: 44 }, { wch: 12 }, { wch: 20 }, { wch: 8 }, { wch: 10 }];
+    X.utils.book_append_sheet(wb, ws2, 'Approved reels');
+    // 3) Views of every posted reel in that month
+    const vw = [['Creator', 'Reel', 'Posted on', 'Facebook link', 'Views at start of month', 'Views at end of month', 'Views this month', 'View pay (৳)', 'Last counted']];
+    r.people.forEach(p => p.views.forEach(x => vw.push([p.name, x.title, x.postedAt ? new Date(x.postedAt).toLocaleDateString('en-CA') : '', x.postLink || '', x.start, x.end, x.delta, Math.round(x.delta / 1000 * rk * 100) / 100, x.lastAt ? new Date(x.lastAt).toLocaleString('en-GB') : 'not counted'])));
+    const ws3 = X.utils.aoa_to_sheet(vw); ws3['!cols'] = [{ wch: 18 }, { wch: 44 }, { wch: 12 }, { wch: 40 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 20 }];
+    X.utils.book_append_sheet(wb, ws3, 'Views');
+    X.writeFile(wb, `TRSP-Reels-Payment-${r.month}.xlsx`);
+    toast('Excel downloaded');
+  } catch (e) { toast(e.message, true); }
+  btn.disabled = false; btn.innerHTML = old;
+}
+
 const GUIDE = {
   use: `
   <div class="tip">তিন ধরনের মানুষ এই সাইটে কাজ করবেন: <b>Creator</b> (ভিডিও বানান), <b>Supervisor</b> (রিভিউ করেন) আর <b>Social Media Manager</b> (পেজে পোস্ট করেন)। প্রত্যেকের আলাদা PIN; PIN দিয়ে ঢুকলেই সাইট বুঝে যায় কে কী করতে পারবে।</div>
@@ -1936,7 +2595,7 @@ const GUIDE = {
   <ol>
     <li><b>My queue</b>-তে সবুজ (<b>Approved</b>) রিল দেখাবে।</li>
     <li><b>Download from Telegram</b> চাপলে পোস্টটা Telegram-এ খুলবে, সেখান থেকে ডাউনলোড করুন। <b>Copy caption</b> দিয়ে ক্যাপশন কপি করুন।</li>
-    <li>কোথায় পোস্ট করলেন টিক দিন → <b>Mark as posted</b>। Sheet-এ Status “Posted”, Posted by আর Posted on লেখা হয়ে যাবে।</li>
+    <li>কোথায় পোস্ট করলেন টিক দিন, <b>Facebook রিলের লিংক অবশ্যই দিন</b> (না দিলে সাবমিট হবে না) → <b>Mark as posted</b>। Sheet-এ Status “Posted”, Posted by আর Posted on লেখা হয়ে যাবে।</li>
   </ol>
   <h5>🎨 রঙের মানে</h5>
   <ul><li><span style="color:var(--amber);font-weight:700">হলুদ</span> In review · <span style="color:var(--rose);font-weight:700">লাল</span> Needs correction · <span style="color:var(--green);font-weight:700">সবুজ</span> Approved · <span style="color:var(--blue);font-weight:700">নীল</span> Posted</li></ul>
@@ -1986,6 +2645,29 @@ const GUIDE = {
     <li>Apps Script-এ <code>setupTelegramAutoImport</code> একবার Run করুন।</li>
     <li>এরপর চ্যানেলে ভিডিও পোস্ট করলে ৫ মিনিটের মধ্যে Sheet-এ নতুন লাইন হবে (সাথে সাথে চাইলে সাইটে <b>Sync now</b>)। ক্যাপশনের <b>প্রথম লাইন হবে টাইটেল</b>, বাকিটা Caption।</li>
   </ol>
+  <h5>ধাপ ৬ — বেতন (Salary) সেটআপ</h5>
+  <ol>
+    <li>নতুন কোড বসানোর পর Apps Script-এ <code>setup</code> আবার একবার Run করুন। এতে <b>Views</b> শিট তৈরি হবে আর প্রতি রাতের ভিউ-আপডেটের টাইমার বসবে। আগের ডেটা থাকবে।</li>
+    <li>Supervisor হিসেবে ঢুকে উপরের <b>Salary</b> বাটন → <b>Per approved reel</b> আর <b>Per 1000 views</b> টাকার অঙ্ক দিন → <b>Save rates</b>।</li>
+    <li>একাধিক Creator থাকলে রিল খুলে <b>Edit details → Creator</b> থেকে কার রিল ঠিক করে দিন। Creator একজন হলে সব রিল নিজে থেকেই তাঁর নামে যায়।</li>
+  </ol>
+  <h5>ধাপ ৭ — Facebook থেকে নিজে থেকে ভিউ আনা (ঐচ্ছিক)</h5>
+  <p>এটা সেট না করলেও চলবে। তখন Social Media Manager বা Supervisor পোস্ট করা রিল খুলে <b>Save views</b> ঘরে Facebook-এ দেখা ভিউ সংখ্যা লিখবেন (কয়েক দিন পরপর, আর মাসের ১ তারিখে অবশ্যই)।</p>
+  <ol>
+    <li><a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a> → <b>Create app</b> (Business টাইপ) → আপনার TRSP পেজের Business Manager বেছে নিন।</li>
+    <li><b>Tools → Graph API Explorer</b> → ডানে আপনার app বেছে নিন → <b>User or Page</b>-এ TRSP পেজ বেছে নিন → Permissions-এ <code>pages_read_engagement</code>, <code>read_insights</code>, <code>pages_show_list</code> যোগ করুন → <b>Generate Access Token</b>।</li>
+    <li>টোকেনটা <b>Access Token Debugger</b>-এ নিয়ে <b>Extend Access Token</b> চাপুন (দীর্ঘমেয়াদি টোকেন)। তারপর Graph API Explorer-এ সেই টোকেন দিয়ে <code>me/accounts</code> চালালে TRSP পেজের <code>access_token</code> পাবেন। এই পেজ টোকেন সাধারণত মেয়াদ শেষ হয় না।</li>
+    <li>Apps Script → Script properties-এ <code>FB_PAGE_TOKEN</code> = ওই পেজ টোকেন।</li>
+    <li>সাইটে Supervisor → Salary → <b>Update views now</b> চেপে দেখুন। কোনো রিলে সমস্যা হলে লাল লেখায় কারণ দেখাবে।</li>
+  </ol>
+  <div class="warn">Facebook-এর API মাঝে মাঝে নিয়ম বদলায়। ভিউ না এলে বা Facebook-এ দেখানো সংখ্যার সাথে না মিললে Script property <code>FB_VIEW_METRIC</code>-এ অন্য মেট্রিক দেওয়া যায়, অথবা হাতে ভিউ লেখা চালিয়ে যান। পেজ টোকেন কাউকে দেবেন না।</div>
+  <h5>বেতনের হিসাব কীভাবে হয়</h5>
+  <ul>
+    <li><b>রিলের টাকা:</b> যে মাসে একটা রিল <b>প্রথমবার</b> Approve হয়, সেই মাসে একবার। পরে Reopen করে আবার Approve করলেও দ্বিতীয়বার গোনা হয় না।</li>
+    <li><b>ভিউয়ের টাকা:</b> Creator-এর এ যাবৎ পোস্ট হওয়া সব রিল ওই মাসে যত নতুন ভিউ পেয়েছে, তার যোগফল ÷ ১০০০ × রেট। যেমন একটা রিল নভেম্বরে ২০,০০০ আর ডিসেম্বরে আরও ১০,০০০ ভিউ পেলে নভেম্বরে ২০,০০০, ডিসেম্বরে ১০,০০০ গোনা হবে।</li>
+    <li>মাস শেষে <b>Salary → Download Excel</b>: Payment, Approved reels আর Views — তিনটা শিট। রেট বদলাতে চাইলে Excel-এর Payment শিটে B5/B6 ঘর বদলালেই সব যোগফল নিজে বদলে যাবে।</li>
+    <li>Social Media Manager বেতনের অংশ দেখতে পান না। Creator শুধু নিজের হিসাব দেখেন, রেট বদলাতে পারেন না।</li>
+  </ul>
   <h5>⚡ গতি নিয়ে</h5>
   <ul>
     <li>সাইট শেষবার দেখা ডেটা সাথে সাথে দেখায়, তারপর পেছনে আপডেট নেয়। তাই খোলার সাথে সাথেই দেখা যায়।</li>

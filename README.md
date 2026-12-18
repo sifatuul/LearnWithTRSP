@@ -9,7 +9,7 @@
 
 **আগের ভার্সন চালু করে থাকলে:** Apps Script-এর পুরো কোড নতুন `Code.gs` দিয়ে বদলান, `setup` আবার Run করুন, তারপর Manage deployments → New version → Deploy। আগের ডেটা থেকে যাবে, কলামগুলো নিজে থেকে নতুন নামে যোগ হবে।
 
-**Videos শিটের কলাম:** Date · Title · Video link · Preview link · Series · Caption · Status · Version · Open corrections · Approved by · Posted by · Posted on · Post link · Note for supervisor · Last update · Added by। এরপরের কলামগুলো সিস্টেমের, লুকানো থাকে; হাত দেবেন না। আপনি শুধু প্রথম তিনটা (চাইলে Series/Caption) লিখবেন, বাকিগুলো সাইট নিজে ভরে দেবে।
+**Videos শিটের কলাম:** Date · Title · Video link · Preview link · Series · Caption · Status · Version · Open corrections · Approved by · Posted by · Posted on · Facebook link · Views (total) · Views updated · Creator · Note for supervisor · Last update · Added by। এরপরের কলামগুলো সিস্টেমের, লুকানো থাকে; হাত দেবেন না। আপনি শুধু প্রথম তিনটা (চাইলে Series/Caption) লিখবেন, বাকিগুলো সাইট নিজে ভরে দেবে।
 
 ---
 
@@ -107,6 +107,60 @@ Telegram শুধু **public চ্যানেলের ছোট ভিড�
 ## লগইন
 
 লগইন পেজে আগে নিজের রোল বেছে নিন (**Creator / Supervisor / Social Media Manager**), তারপর PIN। রোল আর PIN না মিললে ঢোকা যাবে না। Users শিটে Social Media Manager-এর Role ঘরে `poster` বা `Social Media Manager` যেকোনোটা লিখলেই চলবে।
+
+
+## বেতন (Salary) ট্র্যাকিং
+
+**হিসাবের নিয়ম**
+
+- **রিলের টাকা:** যে মাসে রিল **প্রথমবার Approve** হয়, সেই মাসে একবার। পরে Reopen করে আবার Approve করলেও দ্বিতীয়বার গোনা হয় না।
+- **ভিউয়ের টাকা:** Creator-এর এ যাবৎ পোস্ট হওয়া সব রিল **ওই মাসে** যত নতুন ভিউ পেয়েছে, তার যোগফল ÷ ১০০০ × রেট। কোনো রিল নভেম্বরে ২০,০০০ আর ডিসেম্বরে আরও ১০,০০০ ভিউ পেলে নভেম্বরে ২০,০০০, ডিসেম্বরে ১০,০০০ গোনা হয়।
+- মোট = Approve হওয়া রিল × রিলের রেট + মাসের ভিউ ÷ ১০০০ × ভিউয়ের রেট।
+
+**কে কী দেখে**
+
+| | Salary দেখা | রেট বদলানো | Excel ডাউনলোড |
+|---|---|---|---|
+| Supervisor | সবার | হ্যাঁ | হ্যাঁ |
+| Creator | শুধু নিজের | না | নিজের |
+| Social Media Manager | না | না | না |
+
+**Social Media Manager-এর জন্য নিয়ম:** Mark as posted করার সময় **Facebook রিলের লিংক বাধ্যতামূলক**। লিংক না দিলে বা অন্য কোনো লিংক দিলে সাবমিট হবে না। এই লিংক থেকেই ভিউ গোনা হয়। `facebook.com/reel/…`, `facebook.com/…/videos/…`, `fb.watch/…` আর share লিংক চলবে।
+
+**ভিউ কীভাবে গোনা হয় — দুটো পদ্ধতি**
+
+Supervisor **Salary → How views are counted** থেকে বেছে নেবেন। শুরুতে **Monthly file upload** চালু থাকে।
+
+**১. Monthly file upload (ডিফল্ট)** — পেজে অ্যাক্সেস না থাকলেও চলে।
+
+1. মাস শেষ হলে (১–৩ তারিখে) Social Media Manager **business.facebook.com → TRSP পেজ → Insights → Content** খুলবেন।
+2. তারিখ **Custom** দেবেন: শুরু = প্রথম রিল পোস্টের দিন, শেষ = মাসের শেষ দিন। এতে আগের মাসের রিলগুলোও আসবে।
+3. **Export data → CSV বা Excel** চেপে ফাইল নামিয়ে Supervisor-কে পাঠাবেন।
+4. Supervisor **Salary → সঠিক মাস → Choose CSV / Excel** দিয়ে ফাইলটা দেবেন। সাইট নিজে লিংক বা Post ID দেখে প্রতিটা লাইন রিলের সাথে মিলিয়ে দেখাবে। না মিললে হাতে বেছে দিন।
+5. ফাইলের সংখ্যা Facebook-এ দেখানো মোট ভিউয়ের সমান হলে **Total so far**, শুধু ওই মাসের হলে **This month only** → **Save views**।
+
+Facebook-এর ফাইল না পেলে **Template** নামিয়ে প্রতিটা রিলের মোট ভিউ হাতে লিখে আপলোড করা যায়। আগের মাসের ফাইল আপলোড না হলে Supervisor-এর পাতার উপরে লাল লেখায় মনে করিয়ে দেবে। Meta Business Suite-এর মেনুর নাম একটু ভিন্ন হতে পারে; দরকার শুধু রিলের **লিংক বা Post ID** আর **Views/Plays** কলামওয়ালা একটা ফাইল।
+
+**২. Automatic** — পেজের Insights অনুমতি লাগে।
+
+1. পেজ অ্যাডমিন **Meta Business Suite → Settings → People / Business assets → Pages** থেকে Creator (বা Social Media Manager)-কে **Insights / View performance** অনুমতি দেবেন।
+2. যিনি অনুমতি পেলেন: developers.facebook.com/apps → **Create app** (Business) → **Graph API Explorer** → permission `pages_show_list`, `pages_read_engagement`, `read_insights` → **Generate Access Token** → **Extend Access Token** → Explorer-এ `me/accounts` → TRSP পেজের `access_token` কপি।
+3. **Creator-কে পাঠাবেন শুধু এই Page access token**, প্রাইভেট মেসেজে। Creator নিজে অনুমতি পেলে কাউকে কিছু পাঠাতে হবে না।
+4. Creator: Apps Script → Script properties → `FB_PAGE_TOKEN` = token।
+5. Supervisor: Salary → **Automatic** → **Update views now** → কয়েকটা সংখ্যা Facebook-এর সাথে মিলিয়ে নিন। এরপর প্রতি ৩ দিনে আর মাসের ১ তারিখে ভিউ নিজে থেকে আপডেট হবে।
+
+যেকোনো সময় আবার Monthly file upload-এ ফিরে আসা যায়, কোনো ডেটা হারায় না। পোস্ট করা রিলে **Save views** দিয়ে হাতে ভিউ লেখার উপায়ও দুই পদ্ধতিতেই থাকে। সব গণনা জমা থাকে Sheet-এর **Views** শিটে।
+
+**সেটআপ**
+
+1. Apps Script-এর কোড নতুন `Code.gs` দিয়ে বদলান → Save।
+2. **`setup` আবার একবার Run করুন।** এতে Views শিট আর রাতের টাইমার তৈরি হবে। আগের ডেটা থাকবে।
+3. **Manage deployments → ✏️ → New version → Deploy।**
+4. Supervisor হিসেবে ঢুকে **Salary → রেট দিন → Save rates।**
+
+**মাস শেষে:** Salary → মাস বেছে নিন → **Download Excel**। ফাইলে তিনটা শিট থাকে: **Payment** (সূত্রসহ; B5/B6-এ রেট বদলালে সব যোগফল বদলায়), **Approved reels**, **Views**।
+
+**একাধিক Creator:** রিল খুলে **Edit details → Creator** থেকে Supervisor ঠিক করে দেবেন। Creator একজন হলে সব রিল নিজে থেকেই তাঁর নামে যায়।
 
 ---
 
